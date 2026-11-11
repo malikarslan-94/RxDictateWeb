@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router';
 
 import { PageHeader } from '@/components';
+import { Button } from '@/ui';
 
 import { companyCopy } from '../copy';
 import { useCompanyGate } from '../hooks/useCompanyGate';
@@ -15,6 +16,14 @@ export function CompanyGate() {
         icon="alert"
         title={companyCopy.suspended.title}
         meta={companyCopy.suspended.body}
+        actions={
+          <Button
+            label={companyCopy.suspended.checkAgain}
+            variant="secondary"
+            loading={gate.isChecking}
+            onClick={() => void gate.checkAgain()}
+          />
+        }
       />
     </div>
   );

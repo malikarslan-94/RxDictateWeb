@@ -472,6 +472,25 @@ The prompt the user pastes into clinic-api has the details.
 - adds the company's area: products, CSV upload and team;
 - adds "Propose for the national catalog" to a clinic's own medicine.
 
+## 19. Found in browser testing of phase 4 (11 Nov 2026)
+
+Status: **Open.** Each was seen in the web app against clinic-api `3ca4aea`.
+
+1. **An approved new product shows no latest review.** `latestSubmissionsFor`
+   matches `drugId` only. A `drug.create` has `drugId: null` and only gains
+   `resultDrugId` once approved, so its product's `latestSubmission` is null
+   on `GET /company/products`. Match `drugId` or `resultDrugId`.
+2. **A submission's list row can't name its product.** For `drug.update` and
+   `drug.discontinue` the payload carries only what changes, and a claim
+   carries only the registration number; `GET /submissions` gives no
+   `current`. The queue and the company's list then read "A product" or
+   "Registration no. 000355". Add a short summary to `submissionViewSchema`,
+   e.g. `subject: { brand, strength } | null` (the live row's, or the
+   payload's for a new product).
+3. **CSV problems are zod's own text.** A blank brand reads "brand: Too small:
+   expected string to have >=1 characters". Say it the way the forms do
+   ("Enter the brand name"), or send a code per field the app can word.
+
 ## Already known from testing (not web-specific)
 
 - **`PATCH /practice` replaces `features` (and `settings`) whole.**

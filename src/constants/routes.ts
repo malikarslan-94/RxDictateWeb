@@ -32,7 +32,7 @@ export const Routes = {
   /** A medicine company's own area. `/company` opens its products. */
   company: '/company',
   companyProducts: '/company/products',
-  companyUpload: '/company/products/upload',
+  companyUpload: '/company/upload',
   companySubmissions: '/company/submissions',
   companySubmission: '/company/submissions/:id',
   companyTeam: '/company/team',

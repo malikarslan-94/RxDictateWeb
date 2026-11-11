@@ -72,7 +72,13 @@ export const companyCopy = {
       unchanged: number;
       problems: number;
     }) =>
-      `${counts.new} new · ${counts.update} changes · ${counts.claim} claims · ${counts.unchanged} unchanged · ${counts.problems} with problems`,
+      [
+        `${counts.new} new`,
+        counts.update === 1 ? '1 change' : `${counts.update} changes`,
+        counts.claim === 1 ? '1 claim' : `${counts.claim} claims`,
+        `${counts.unchanged} unchanged`,
+        `${counts.problems} with problems`,
+      ].join(' · '),
     fixFirst:
       'Fix the rows with problems and check the file again. Nothing is sent while any row has a problem.',
     nothingToSend: 'Every row already says what’s in the catalog.',
@@ -106,5 +112,6 @@ export const companyCopy = {
   suspended: {
     title: 'This company is suspended',
     body: 'RxDictate has suspended this company. Its products stay in the catalog, and what it sent waits. Contact RxDictate to restore it.',
+    checkAgain: 'Check again',
   },
 } as const;
