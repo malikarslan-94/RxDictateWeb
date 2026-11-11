@@ -28,6 +28,11 @@ export function submissionTitle(
   view: SubmissionView,
   current: DrugView | null = null,
 ): string {
+  if (view.subject) {
+    return [view.subject.brand, view.subject.strength]
+      .filter(Boolean)
+      .join(' ');
+  }
   const brand = text(view.payload.brand) ?? current?.brand;
   if (brand) return brand;
   const registrationNo = text(view.payload.registrationNo);

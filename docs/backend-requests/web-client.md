@@ -474,7 +474,11 @@ The prompt the user pastes into clinic-api has the details.
 
 ## 19. Found in browser testing of phase 4 (11 Nov 2026)
 
-Status: **Open.** Each was seen in the web app against clinic-api `3ca4aea`.
+Status: **Shipped** in clinic-api `b6f1ed3`; the web reads `subject` for a
+submission's title. Each was seen in the web app against `3ca4aea`. Where the
+server differed: a form it doesn't recognise becomes "Other" as in the DRAP
+importer, so it is never a CSV problem; composition stays optional; and a
+merged proposal shows beside the national row too.
 
 1. **An approved new product shows no latest review.** `latestSubmissionsFor`
    matches `drugId` only. A `drug.create` has `drugId: null` and only gains
