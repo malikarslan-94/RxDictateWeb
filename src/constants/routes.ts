@@ -21,8 +21,21 @@ export const Routes = {
   setupLocation: '/setup/location',
   setupAssistant: '/setup/assistant',
 
-  /** RxDictate's own team: the admin console, a holding page for now. */
+  /** RxDictate's own team: the console. `/platform` opens the right page. */
   platform: '/platform',
+  platformReview: '/platform/review',
+  platformSubmission: '/platform/review/:id',
+  platformCompanies: '/platform/companies',
+  platformCompany: '/platform/companies/:id',
+  platformTeam: '/platform/team',
+
+  /** A medicine company's own area. `/company` opens its products. */
+  company: '/company',
+  companyProducts: '/company/products',
+  companyUpload: '/company/products/upload',
+  companySubmissions: '/company/submissions',
+  companySubmission: '/company/submissions/:id',
+  companyTeam: '/company/team',
 
   // Doctor
   today: '/today',
@@ -108,6 +121,37 @@ export function patientBookingPath(patientId: string) {
 
 export function templateEditPath(templateId: string) {
   return Routes.templateEdit.replace(':templateId', templateId);
+}
+
+/** What a link into a list of submissions may narrow it to. */
+export const QueueParam = { organisation: 'org', upload: 'upload' } as const;
+
+/** A list of submissions narrowed to one organisation, or one CSV upload. */
+export function filteredQueuePath(
+  path: string,
+  filter: { organisationId?: string; uploadId?: string },
+) {
+  const query = new URLSearchParams();
+  if (filter.organisationId) {
+    query.set(QueueParam.organisation, filter.organisationId);
+  }
+  if (filter.uploadId) query.set(QueueParam.upload, filter.uploadId);
+  const search = query.toString();
+  return search ? `${path}?${search}` : path;
+}
+
+/** One submission in the review queue, as a reviewer opens it. */
+export function reviewPath(submissionId: string) {
+  return Routes.platformSubmission.replace(':id', submissionId);
+}
+
+/** One of a company's own submissions. */
+export function companySubmissionPath(submissionId: string) {
+  return Routes.companySubmission.replace(':id', submissionId);
+}
+
+export function platformCompanyPath(companyId: string) {
+  return Routes.platformCompany.replace(':id', companyId);
 }
 
 export function printPath(prescriptionId: string) {

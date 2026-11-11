@@ -1,4 +1,5 @@
 import { commonCopy } from '@/constants/copy';
+import { submissionStatusSchema } from '@/contract';
 import type { DrugListItemView, DrugSuggestion, DrugView } from '@/contract';
 
 import { DrugScope, DrugStatus } from './constants';
@@ -45,7 +46,12 @@ function listMarks(drug: DrugView): MedicineMark[] {
   ];
 }
 
-export function toListRow({ drug }: DrugListItemView): DrugListRow {
+const OPEN_PROPOSAL: readonly string[] = [
+  submissionStatusSchema.enum.pending,
+  submissionStatusSchema.enum.changesRequested,
+];
+
+export function toListRow({ drug, proposal }: DrugListItemView): DrugListRow {
   return {
     id: drug.id,
     title: medicineTitle(drug),
@@ -53,6 +59,12 @@ export function toListRow({ drug }: DrugListItemView): DrugListRow {
     company: drug.company,
     marks: listMarks(drug),
     canEdit: drug.scope !== DrugScope.national,
+    proposal,
+    isProposable:
+      drug.scope === DrugScope.clinic &&
+      !OPEN_PROPOSAL.includes(proposal?.status ?? ''),
+    canSendAgain:
+      proposal?.status === submissionStatusSchema.enum.changesRequested,
     drug,
   };
 }

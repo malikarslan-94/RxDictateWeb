@@ -1,12 +1,17 @@
 import { z } from 'zod';
 
 import { memberViewSchema } from '@/contract';
-import type { AddMemberBody, MemberView, UpdateMemberBody } from '@/contract';
+import type {
+  AddMemberBody,
+  AddOrganisationMemberBody,
+  MemberView,
+  UpdateMemberBody,
+} from '@/contract';
 import { ApiTag, baseApi } from '@/lib/api';
 
 import { teamCopy } from './copy';
 
-/** The clinic's team. Only a doctor reads or changes it; the server enforces it. */
+/** An organisation's team: a clinic's, a company's or RxDictate's. The server decides who may change it. */
 export const teamApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     /** Everyone ever added, removed members included. */
@@ -17,6 +22,16 @@ export const teamApi = baseApi.injectEndpoints({
     }),
     /** By phone number: the server finds or creates the account. */
     addMember: build.mutation<MemberView, AddMemberBody>({
+      extraOptions: { success: teamCopy.toast.added },
+      query: (body) => ({ url: '/members', method: 'POST', body }),
+      rawResponseSchema: memberViewSchema,
+      invalidatesTags: [ApiTag.Member],
+    }),
+    /** A company's or RxDictate's own staff: by phone, with one of its roles. */
+    addOrganisationMember: build.mutation<
+      MemberView,
+      AddOrganisationMemberBody
+    >({
       extraOptions: { success: teamCopy.toast.added },
       query: (body) => ({ url: '/members', method: 'POST', body }),
       rawResponseSchema: memberViewSchema,
@@ -48,6 +63,7 @@ export const teamApi = baseApi.injectEndpoints({
 export const {
   useListMembersQuery,
   useAddMemberMutation,
+  useAddOrganisationMemberMutation,
   useUpdateMemberMutation,
   useRemoveMemberMutation,
 } = teamApi;

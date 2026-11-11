@@ -427,6 +427,51 @@ The prompt the user pastes into clinic-api has the details.
 - labels a patient's upload in the reports inbox;
 - adds the public page an invite link opens.
 
+## 18. Review queue, companies and the admin console
+
+**Shipped (11 Nov 2026).** On the web:
+
+- RxDictate's console at `/platform`: the review queue (filters, side-by-side
+  comparison, likely duplicates, approve, publish or merge a proposal, reject
+  or ask for changes with a note), companies (add with the first admin, edit,
+  suspend, reactivate) and RxDictate's own team;
+- a company's area at `/company`: products (add, change, discontinue, claim),
+  CSV upload checked by the server before anything is sent, its submissions
+  (withdraw, correct and send again) and its team, or a page saying it's
+  suspended;
+- on the clinic's medicine list, "Propose for the catalog", the proposal's
+  status and the reviewer's note, and "Send again" when changes were asked;
+- the live connection now serves the platform and companies without a
+  location, and a suspension closes it and shows the suspended page.
+
+Not on the web: the lock screen in the console and the company's area.
+
+What follows is the request as it was sent.
+
+The design is in `docs/design/organisations-medicines-announcements.md`; this
+is its phase 4.
+
+**Asked:**
+
+- **The review queue:** one `submissions` collection, with medicine types now
+  and room for announcements later; approve, reject or ask for changes, with
+  notes and history.
+- **RxDictate's console:** create, edit and suspend companies, invite a
+  company's admin, and manage RxDictate's own staff.
+- **Companies:** company admins and editors; products added one at a time or by
+  CSV, edited, discontinued or claimed from the DRAP list, all through review.
+- **Clinics:** whoever manages the clinic's list proposes one of its own items
+  to the national catalog.
+
+The prompt the user pastes into clinic-api has the details.
+
+**The web app then:**
+
+- replaces the `/platform` holding page with the console: companies, staff and
+  the review queue;
+- adds the company's area: products, CSV upload and team;
+- adds "Propose for the national catalog" to a clinic's own medicine.
+
 ## Already known from testing (not web-specific)
 
 - **`PATCH /practice` replaces `features` (and `settings`) whole.**

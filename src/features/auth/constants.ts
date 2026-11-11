@@ -53,6 +53,11 @@ export const LIVE_NOT_A_MEMBER: readonly AnyErrorCode[] = [
   ErrorCode.NOT_MEMBER,
 ];
 
+/** RxDictate suspended this company: read the memberships again, and stay off. */
+export const LIVE_SUSPENDED: readonly AnyErrorCode[] = [
+  ErrorCode.ORGANISATION_SUSPENDED,
+];
+
 /** This location was taken away or archived: pick up where they still work. */
 export const LIVE_LOCATION_GONE: readonly AnyErrorCode[] = [
   ErrorCode.LOCATION_NOT_ALLOWED,

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { commonCopy } from '@/constants/copy';
-import { objectIdSchema } from '@/contract';
+import { addOrganisationMemberBodySchema, objectIdSchema } from '@/contract';
 import { toE164 } from '@/utils/phone';
 
 import { teamCopy } from './copy';
@@ -38,3 +38,10 @@ export const assistantFormSchema = assistantSchema.extend({
 
 export type AssistantFormInput = z.input<typeof assistantFormSchema>;
 export type AssistantFormValues = z.output<typeof assistantFormSchema>;
+
+/** A company's or RxDictate's own staff: the person and their role. */
+export const organisationMemberSchema = assistantSchema.extend({
+  role: addOrganisationMemberBodySchema.shape.role,
+});
+
+export type OrganisationMemberInput = z.input<typeof organisationMemberSchema>;

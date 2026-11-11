@@ -23,6 +23,9 @@ export const ApiTag = {
   Settings: 'Settings',
   Medicine: 'Medicine',
   PatientPortal: 'PatientPortal',
+  Company: 'Company',
+  CompanyProduct: 'CompanyProduct',
+  Submission: 'Submission',
 } as const;
 
 /** Every tag: invalidating them all refetches whatever is on screen. */

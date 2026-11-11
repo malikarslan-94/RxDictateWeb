@@ -49,7 +49,10 @@ export function DrugListSection({ owner }: DrugListSectionProps) {
               <DrugListRowView
                 key={row.id}
                 row={row}
+                canPropose={list.canPropose}
                 onEdit={() => list.openEdit(row)}
+                onPropose={() => list.propose(row)}
+                onSendAgain={() => list.sendAgain(row)}
                 onRemove={() => list.remove(row)}
               />
             ))}

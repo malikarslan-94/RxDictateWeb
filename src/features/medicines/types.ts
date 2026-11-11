@@ -1,4 +1,4 @@
-import type { DrugView } from '@/contract';
+import type { DrugView, SubmissionSummary } from '@/contract';
 import type { ChipTone } from '@/ui';
 
 /** A small label beside a medicine. */
@@ -13,6 +13,12 @@ export type DrugListRow = {
   marks: MedicineMark[];
   /** The national catalog comes from the import; only own items can change. */
   canEdit: boolean;
+  /** On the clinic's list: the latest proposal to the national catalog. */
+  proposal: SubmissionSummary | null;
+  /** A clinic's own item with nothing open about it can be proposed. */
+  isProposable: boolean;
+  /** RxDictate asked for changes: correct the item, then send it again. */
+  canSendAgain: boolean;
   drug: DrugView;
 };
 

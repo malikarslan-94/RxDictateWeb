@@ -36,6 +36,12 @@ const TOPIC_TAGS: Record<RealtimeTopic, (id: string | undefined) => Tag[]> = {
   // Whether a record can link follows the clinic's setting.
   settings: () => [ApiTag.Settings, ApiTag.PatientPortal],
   medicines: () => [ApiTag.Medicine],
+  // A decision changes the queue, a company's products, and what doctors are suggested.
+  submissions: () => [
+    ApiTag.Submission,
+    ApiTag.CompanyProduct,
+    ApiTag.Medicine,
+  ],
 };
 
 export function tagsFor(topic: RealtimeTopic, id: string | undefined): Tag[] {

@@ -16,11 +16,13 @@ function useAreaHome() {
         ? Routes.setupAboutYou
         : area === AppArea.Platform
           ? Routes.platform
-          : homePath(role);
+          : area === AppArea.Company
+            ? Routes.company
+            : homePath(role);
   return { area, role, home };
 }
 
-/** Its pages show only in this part of the app: signed out, setup, in, or the platform. */
+/** Its pages show only in this part of the app: signed out, setup, a clinic, the platform or a company. */
 export function AreaGuard({ area }: { area: AppArea }) {
   const current = useAreaHome();
   return current.area === area ? (

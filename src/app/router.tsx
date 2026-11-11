@@ -1,9 +1,22 @@
 import { Navigate, Outlet, createBrowserRouter } from 'react-router';
 
 import { Role } from '@/constants/roles';
-import { AdminHomeScreen } from '@/features/admin';
+import {
+  CompaniesScreen,
+  CompanyScreen,
+  PlatformHomeScreen,
+  PlatformTeamScreen,
+} from '@/features/admin';
 import { PatientBookingScreen, ScheduleScreen } from '@/features/appointments';
 import { Routes } from '@/constants/routes';
+import {
+  CompanyGate,
+  CompanySubmissionScreen,
+  CompanySubmissionsScreen,
+  CompanyTeamScreen,
+  ProductsScreen,
+  UploadProductsScreen,
+} from '@/features/company';
 import {
   NoClinicScreen,
   SessionGate,
@@ -43,7 +56,8 @@ import {
   TeamSettingsScreen,
   VoiceSettingsScreen,
 } from '@/features/settings';
-import { AppShell, ComingSoonScreen } from '@/features/shell';
+import { AppShell, ComingSoonScreen, OrgShell } from '@/features/shell';
+import { ReviewItemScreen, ReviewQueueScreen } from '@/features/submissions';
 import { TemplatesScreen } from '@/features/templates';
 import { TodayScreen } from '@/features/today';
 import { RxCheckScreen } from '@/features/verification';
@@ -76,7 +90,58 @@ export const router = createBrowserRouter([
       },
       {
         element: <AreaGuard area={AppArea.Platform} />,
-        children: [{ path: Routes.platform, element: <AdminHomeScreen /> }],
+        children: [
+          {
+            element: <OrgShell />,
+            children: [
+              { path: Routes.platform, element: <PlatformHomeScreen /> },
+              { path: Routes.platformReview, element: <ReviewQueueScreen /> },
+              {
+                path: Routes.platformSubmission,
+                element: <ReviewItemScreen />,
+              },
+              {
+                path: Routes.platformCompanies,
+                element: <CompaniesScreen />,
+              },
+              { path: Routes.platformCompany, element: <CompanyScreen /> },
+              { path: Routes.platformTeam, element: <PlatformTeamScreen /> },
+            ],
+          },
+        ],
+      },
+      {
+        element: <AreaGuard area={AppArea.Company} />,
+        children: [
+          {
+            element: <OrgShell />,
+            children: [
+              {
+                element: <CompanyGate />,
+                children: [
+                  {
+                    path: Routes.company,
+                    element: <Navigate to={Routes.companyProducts} replace />,
+                  },
+                  { path: Routes.companyProducts, element: <ProductsScreen /> },
+                  {
+                    path: Routes.companyUpload,
+                    element: <UploadProductsScreen />,
+                  },
+                  {
+                    path: Routes.companySubmissions,
+                    element: <CompanySubmissionsScreen />,
+                  },
+                  {
+                    path: Routes.companySubmission,
+                    element: <CompanySubmissionScreen />,
+                  },
+                  { path: Routes.companyTeam, element: <CompanyTeamScreen /> },
+                ],
+              },
+            ],
+          },
+        ],
       },
       {
         element: <AreaGuard area={AppArea.Onboarding} />,

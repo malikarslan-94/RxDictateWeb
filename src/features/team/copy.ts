@@ -44,10 +44,21 @@ export const teamCopy = {
     save: 'Save changes',
     cancel: 'Cancel',
   },
+  organisation: {
+    subtitle:
+      'Everyone here signs in with their own phone number. A role never changes; remove someone and add them again instead.',
+    add: 'Add someone',
+    empty: 'Nobody yet.',
+    columns: { name: 'Name', phone: 'Phone', role: 'Role' },
+    dialogTitle: 'Add someone',
+    role: 'Role',
+    namePlaceholder: 'Full name',
+    sms: "We'll text them that they've been added. No password or invite link.",
+  },
   removeDialog: {
     title: (name: string) => `Remove ${name}?`,
     subtitle:
-      'They lose access to this clinic straight away. Everything they did stays on record, and you can add them back later.',
+      'They lose access straight away. Everything they did stays on record, and you can add them back later.',
     confirm: 'Remove',
     keep: 'Keep',
   },

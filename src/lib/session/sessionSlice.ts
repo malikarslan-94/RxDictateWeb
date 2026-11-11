@@ -16,6 +16,8 @@ export const AppArea = {
   App: 'app',
   /** RxDictate's own team, working in the platform rather than a clinic. */
   Platform: 'platform',
+  /** A medicine company's own staff. */
+  Company: 'company',
 } as const;
 export type AppArea = (typeof AppArea)[keyof typeof AppArea];
 
@@ -172,6 +174,9 @@ export const sessionSlice = createSlice({
       );
       if (membership?.organisationType === OrganisationType.platform) {
         return AppArea.Platform;
+      }
+      if (membership?.organisationType === OrganisationType.company) {
+        return AppArea.Company;
       }
       return state.needsOnboarding ? AppArea.Onboarding : AppArea.App;
     },

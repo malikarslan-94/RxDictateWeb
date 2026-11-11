@@ -4,12 +4,14 @@ import {
   drugListItemViewSchema,
   drugSuggestionSchema,
   drugViewSchema,
+  submissionViewSchema,
 } from '@/contract';
 import type {
   createDrugBodySchema,
   DrugListItemView,
   DrugSuggestion,
   DrugView,
+  SubmissionView,
   UpdateDrugBody,
 } from '@/contract';
 import { ApiTag, baseApi } from '@/lib/api';
@@ -112,10 +114,18 @@ export const medicinesApi = baseApi.injectEndpoints({
       rawResponseSchema: drugViewSchema,
       invalidatesTags: [ApiTag.Medicine],
     }),
+    /** A clinic's own item, offered to the national catalog. It goes to review. */
+    proposeDrug: build.mutation<SubmissionView, string>({
+      extraOptions: { success: toast.proposed },
+      query: (id) => ({ url: `/drugs/${id}/propose`, method: 'POST' }),
+      rawResponseSchema: submissionViewSchema,
+      invalidatesTags: [ApiTag.Medicine, ApiTag.Submission],
+    }),
   }),
 });
 
 export const {
+  useProposeDrugMutation,
   useSearchDrugsQuery,
   useListDrugListQuery,
   usePutDrugListItemMutation,

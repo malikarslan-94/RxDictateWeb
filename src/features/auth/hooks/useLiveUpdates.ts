@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 
+import { OrganisationStatus, OrganisationType } from '@/constants/roles';
 import { clinicApi } from '@/features/clinic';
 import {
   ALL_API_TAGS,
@@ -34,6 +35,7 @@ import {
   LIVE_LOCATION_GONE,
   LIVE_NEEDS_REFRESH,
   LIVE_NOT_A_MEMBER,
+  LIVE_SUSPENDED,
   LIVE_SESSION_OVER,
   REFRESH_AHEAD_MS,
 } from '../constants';
@@ -48,14 +50,22 @@ export function useLiveUpdates() {
   const dispatch = useAppDispatch();
   const store = useAppStore();
   const userId = useAppSelector(selectUser)?.id ?? null;
-  const practiceId = useAppSelector(selectActiveMembership)?.practiceId ?? null;
-  const locationId = useAppSelector(selectActiveLocationId);
+  const membership = useAppSelector(selectActiveMembership);
+  const practiceId = membership?.practiceId ?? null;
+  // A company or the platform has no locations; only a clinic names one.
+  const isClinic = membership?.organisationType === OrganisationType.clinic;
+  const isSuspended =
+    membership?.organisationStatus === OrganisationStatus.suspended;
+  const chosenLocationId = useAppSelector(selectActiveLocationId);
+  const locationId = isClinic ? chosenLocationId : null;
   const access = useAppSelector(selectAccessToken);
   const connection = useRef<RealtimeConnection | null>(null);
 
-  // One connection for each user, clinic and location.
+  // One connection for each user, organisation and, in a clinic, location.
   useEffect(() => {
-    if (!userId || !practiceId || !locationId) return;
+    if (!userId || !practiceId || isSuspended || (isClinic && !locationId)) {
+      return;
+    }
     let interrupting: ReturnType<typeof setTimeout> | undefined;
     const down = () => {
       interrupting ??= setTimeout(
@@ -88,7 +98,14 @@ export function useLiveUpdates() {
     const live = connectRealtime(realtimeUrl(), {
       auth: () => {
         const token = selectRequestScope(store.getState()).accessToken;
-        return token ? { type: 'auth', token, practiceId, locationId } : null;
+        return token
+          ? {
+              type: 'auth',
+              token,
+              practiceId,
+              ...(locationId ? { locationId } : {}),
+            }
+          : null;
       },
       onReady: (hasMissed) => {
         up();
@@ -108,6 +125,10 @@ export function useLiveUpdates() {
           dispatch(signOutRequested(SignOutReason.Expired));
           return Verdict.Stop;
         }
+        if (LIVE_SUSPENDED.includes(code)) {
+          await refreshMemberships();
+          return Verdict.Stop;
+        }
         if (LIVE_NOT_A_MEMBER.includes(code)) {
           dispatch(membershipLost(practiceId));
           return Verdict.Stop;
@@ -125,7 +146,7 @@ export function useLiveUpdates() {
       clearTimeout(interrupting);
       dispatch(liveRestored());
     };
-  }, [dispatch, store, userId, practiceId, locationId]);
+  }, [dispatch, store, userId, practiceId, locationId, isClinic, isSuspended]);
 
   // Each new token goes to the server, and the next one is fetched shortly
   // before it runs out. Never sooner than halfway, however short it lives.

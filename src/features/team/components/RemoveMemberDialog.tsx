@@ -12,7 +12,7 @@ export type RemoveMemberDialogProps = {
   onClose: () => void;
 };
 
-/** Confirm before taking an assistant off the clinic. */
+/** Confirm before taking someone off the team. */
 export function RemoveMemberDialog({
   name,
   isRemoving,

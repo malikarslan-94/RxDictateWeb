@@ -1,18 +1,28 @@
 import { useState } from 'react';
 
+import { Action } from '@/constants/roles';
+import { useResubmitSubmissionMutation } from '@/features/submissions';
+import { useCan } from '@/hooks/useCan';
 import { useDebounce } from '@/hooks/useDebounce';
 import { messageFor, toApiError } from '@/lib/api';
 
-import { useListDrugListQuery, useRemoveDrugListItemMutation } from '../api';
-import { DRUG_SEARCH_DEBOUNCE_MS, LIST_PAGE_SIZE } from '../constants';
-import type { DrugListOwner } from '../constants';
+import {
+  useListDrugListQuery,
+  useProposeDrugMutation,
+  useRemoveDrugListItemMutation,
+} from '../api';
+import {
+  DRUG_SEARCH_DEBOUNCE_MS,
+  DrugListOwner,
+  LIST_PAGE_SIZE,
+} from '../constants';
 import { medicinesCopy } from '../copy';
 import type { DrugListRow, MedicineDialog } from '../types';
 import { toListRow } from '../utils';
 
 const copy = medicinesCopy.lists;
 
-/** One medicine list: search it, page through it, add, correct, take off. */
+/** One medicine list: search it, page through it, add, correct, take off, and propose the clinic's own. */
 export function useDrugList(owner: DrugListOwner) {
   const [text, setText] = useState('');
   const [page, setPage] = useState(1);
@@ -25,6 +35,11 @@ export function useDrugList(owner: DrugListOwner) {
     limit: LIST_PAGE_SIZE,
   });
   const [removeItem] = useRemoveDrugListItemMutation();
+  const [propose] = useProposeDrugMutation();
+  const [resubmit] = useResubmitSubmissionMutation();
+  // Only the clinic's own items go to the national catalog.
+  const canPropose =
+    useCan(Action['drug.propose']) && owner === DrugListOwner.clinic;
 
   const rows = (list.data?.items ?? []).map(toListRow);
   const total = list.data?.total ?? 0;
@@ -59,6 +74,11 @@ export function useDrugList(owner: DrugListOwner) {
       // Taking off the last line of a page shouldn't leave an empty page.
       if (rows.length === 1 && page > 1) setPage(page - 1);
     },
+    canPropose,
+    propose: (row: DrugListRow) => propose(row.id),
+    /** As the item now stands: correct it first, then send it again. */
+    sendAgain: (row: DrugListRow) =>
+      row.proposal && resubmit({ id: row.proposal.id, body: {} }),
     dialog,
     openAdd: () => setDialog({ kind: 'add' }),
     openOwn: (name: string) => setDialog({ kind: 'own', name }),

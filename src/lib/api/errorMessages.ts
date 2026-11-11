@@ -37,6 +37,11 @@ const MESSAGES: Partial<Record<AnyErrorCode, string>> = {
   [ErrorCode.RX_LOCKED]:
     'This prescription is approved. Revise it to make changes.',
   [ErrorCode.PORTAL_INVITE_TOO_SOON]: `An invite went out in the last ${PORTAL_INVITE_COOLDOWN_HOURS} hours. Try again after that.`,
+  [ErrorCode.LAST_ADMIN]: 'There has to be at least one admin.',
+  [ErrorCode.ORGANISATION_SUSPENDED]:
+    'RxDictate has suspended this company. Contact RxDictate to restore it.',
+  [ErrorCode.SUBMISSION_WRONG_STATUS]:
+    'Someone has already acted on this. Refresh to see where it stands.',
   [ErrorCode.OP_INVALID]: "That change couldn't be saved. Please try again.",
 };
 

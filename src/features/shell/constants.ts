@@ -1,3 +1,4 @@
+import { Action } from '@/constants/roles';
 import { Routes } from '@/constants/routes';
 import type { IconName } from '@/ui';
 
@@ -38,3 +39,54 @@ export const MANAGER_NAV: readonly NavEntry[] = [
 ];
 
 export const MANAGER_SOON: readonly NavEntry[] = [];
+
+/** A line of a platform's or a company's menu, shown to whoever holds its action. */
+export type OrgNavEntry = NavEntry & { action: Action };
+
+export const PLATFORM_NAV: readonly OrgNavEntry[] = [
+  {
+    key: 'review',
+    icon: 'clipboard',
+    path: Routes.platformReview,
+    action: Action['submission.review'],
+  },
+  {
+    key: 'companies',
+    icon: 'building',
+    path: Routes.platformCompanies,
+    action: Action['company.read'],
+  },
+  {
+    key: 'team',
+    icon: 'users',
+    path: Routes.platformTeam,
+    action: Action['member.read'],
+  },
+];
+
+export const COMPANY_NAV: readonly OrgNavEntry[] = [
+  {
+    key: 'products',
+    icon: 'pill',
+    path: Routes.companyProducts,
+    action: Action['drug.submit'],
+  },
+  {
+    key: 'upload',
+    icon: 'upload',
+    path: Routes.companyUpload,
+    action: Action['drug.submit'],
+  },
+  {
+    key: 'submissions',
+    icon: 'clipboard',
+    path: Routes.companySubmissions,
+    action: Action['drug.submit'],
+  },
+  {
+    key: 'team',
+    icon: 'users',
+    path: Routes.companyTeam,
+    action: Action['member.read'],
+  },
+];

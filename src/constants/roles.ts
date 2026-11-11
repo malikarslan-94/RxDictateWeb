@@ -1,6 +1,12 @@
-import { actionSchema, organisationTypeSchema, roleSchema } from '@/contract';
+import {
+  actionSchema,
+  organisationStatusSchema,
+  organisationTypeSchema,
+  roleSchema,
+} from '@/contract';
 import type {
   Action as ContractAction,
+  OrganisationStatus as ContractOrganisationStatus,
   OrganisationType as ContractOrganisationType,
   Role as ContractRole,
 } from '@/contract';
@@ -15,6 +21,10 @@ export type Role = ContractRole;
  */
 export const Action = actionSchema.enum;
 export type Action = ContractAction;
+
+/** `OrganisationStatus.active`, `.suspended`: only a company is ever suspended. */
+export const OrganisationStatus = organisationStatusSchema.enum;
+export type OrganisationStatus = ContractOrganisationStatus;
 
 /** `OrganisationType.clinic`, `.platform`, `.company`. */
 export const OrganisationType = organisationTypeSchema.enum;

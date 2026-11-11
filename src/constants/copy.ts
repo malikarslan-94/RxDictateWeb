@@ -27,6 +27,8 @@ export const commonCopy = {
     platformAdmin: 'RxDictate admin',
     reviewer: 'Reviewer',
     contentManager: 'Content manager',
+    companyAdmin: 'Company admin',
+    companyEditor: 'Company editor',
   } satisfies Record<Role, string>,
   medicineForms: {
     tab: 'Tablet',

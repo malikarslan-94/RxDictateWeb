@@ -5,6 +5,7 @@ export const medicinesCopy = {
     removed: 'Taken off the list',
     created: 'Medicine added',
     saved: 'Medicine saved',
+    proposed: 'Sent to RxDictate for review',
   },
   title: 'Medicines',
   meta: "Your clinic's list, and what its doctors are suggested",
@@ -52,6 +53,8 @@ export const medicinesCopy = {
     noMatch: 'Nothing on this list matches.',
     columns: { medicine: 'Medicine', company: 'Company' },
     edit: 'Edit',
+    propose: 'Propose for the catalog',
+    proposeAgain: 'Send again',
     remove: (name: string) => `Take ${name} off the list`,
     showing: (from: number, to: number, total: number) =>
       `Showing ${from}–${to} of ${total}`,

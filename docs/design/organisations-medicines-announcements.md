@@ -1,7 +1,8 @@
 # Design: organisations, access, medicines and announcements
 
 **Status:** agreed direction (1 Nov 2026). Phases 1 to 3 are built on the server and the web
-(2–3 Nov 2026); the patient's own screens wait for the mobile app. Each remaining phase at the end becomes a clinic-api prompt,
+(2–3 Nov 2026); the patient's own screens wait for the mobile app. Phase 4 (review
+queue, companies, console) is built on the server and the web (11 Nov 2026). Each remaining phase at the end becomes a clinic-api prompt,
 then the web side.
 
 ## Why
@@ -236,6 +237,24 @@ A submission has:
 
 Approving publishes the item. Editing a published item goes through review
 again.
+
+**For medicines (phase 4):**
+
+- **What a live product shows** stays as it is until a change to it is
+  approved. A company's edit or discontinuation is a submission too, so nothing
+  a doctor sees changes unreviewed.
+- **A company may claim a DRAP-imported product** by its registration number.
+  The claim is a submission, and approving it gives the company that row, with
+  its id, lists and usage unchanged.
+- **A clinic's proposal**, approved, either becomes a national row with the
+  same id, so every list holding it keeps it, or is merged into a national row
+  that already exists: list items and usage move across, and the clinic's row
+  is retired. Prescriptions never change; they keep their own copy.
+- **A reviewer** sees likely duplicates beside each submission: the same
+  registration number, or the same brand, strength and form.
+- **Rejecting** or **asking for changes** needs a note, which the sender sees.
+  A company sees only its own submissions and products, never another
+  company's, and never who prescribes what.
 
 ## 8. Medicines
 

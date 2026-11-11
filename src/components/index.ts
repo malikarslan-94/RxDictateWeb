@@ -1,5 +1,7 @@
 export { LiveStatus } from './LiveStatus';
 export type { LiveStatusProps } from './LiveStatus';
+export { Pager } from './Pager';
+export type { PagerProps } from './Pager';
 export { PageHeader } from './PageHeader';
 export type { PageHeaderProps } from './PageHeader';
 export { StatTile } from './StatTile';
