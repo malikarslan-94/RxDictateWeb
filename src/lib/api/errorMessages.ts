@@ -42,6 +42,12 @@ const MESSAGES: Partial<Record<AnyErrorCode, string>> = {
     'RxDictate has suspended this company. Contact RxDictate to restore it.',
   [ErrorCode.SUBMISSION_WRONG_STATUS]:
     'Someone has already acted on this. Refresh to see where it stands.',
+  [ErrorCode.ANNOUNCEMENT_WRONG_STATUS]:
+    'Someone has already changed this announcement. Refresh to see where it stands.',
+  [ErrorCode.ANNOUNCEMENT_WITHDRAWN]: 'This has been taken down.',
+  [ErrorCode.ANNOUNCEMENT_ENDED]: 'This has already started or ended.',
+  [ErrorCode.ANNOUNCEMENT_NOT_AN_EVENT]:
+    'Only a seminar or an event takes a reminder or a registration.',
   [ErrorCode.OP_INVALID]: "That change couldn't be saved. Please try again.",
 };
 

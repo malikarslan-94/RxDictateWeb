@@ -6,11 +6,13 @@ import { useCan } from '@/hooks/useCan';
 export function usePlatformHome() {
   const canReview = useCan(Action['submission.review']);
   const canSeeCompanies = useCan(Action['company.read']);
-  return {
-    start: canReview
-      ? Routes.platformReview
-      : canSeeCompanies
-        ? Routes.platformCompanies
-        : null,
-  };
+  const canSeeAnnouncements = useCan(Action['announcement.read']);
+  const start = canReview
+    ? Routes.platformReview
+    : canSeeCompanies
+      ? Routes.platformCompanies
+      : canSeeAnnouncements
+        ? Routes.platformAnnouncements
+        : null;
+  return { start };
 }

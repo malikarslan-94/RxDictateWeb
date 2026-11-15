@@ -29,6 +29,7 @@ const TOPIC_TAGS: Record<RealtimeTopic, (id: string | undefined) => Tag[]> = {
   // A report changes the patient lists too: their counts and "new reports".
   reports: () => [ApiTag.Report, ApiTag.Patient],
   notifications: () => [ApiTag.Notification],
+  announcements: () => [ApiTag.Announcement],
   // Both change the memberships GET /me returns.
   team: () => [ApiTag.Member, ApiTag.Me],
   locations: () => [ApiTag.Location, ApiTag.Me],

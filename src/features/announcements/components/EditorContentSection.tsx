@@ -1,0 +1,61 @@
+import {
+  FormChoiceChips,
+  FormInput,
+  FormSelect,
+  FormTextarea,
+} from '@/components';
+import { Card } from '@/ui';
+
+import { announcementsCopy } from '../copy';
+import type { AnnouncementFormState } from '../hooks/useAnnouncementForm';
+import { ImageField } from './ImageField';
+
+const copy = announcementsCopy.editor;
+const BODY_ROWS = 5;
+
+export type EditorContentSectionProps = { form: AnnouncementFormState };
+
+/** What it says: its kind, words, image, link, button and sponsor. */
+export function EditorContentSection({ form }: EditorContentSectionProps) {
+  return (
+    <Card className="flex flex-col gap-4">
+      <h2 className="text-section">{copy.content}</h2>
+      <FormChoiceChips
+        control={form.control}
+        name="kind"
+        label={copy.kind}
+        options={form.kindOptions}
+        hint={form.isKindLocked ? copy.productKind : undefined}
+      />
+      <FormInput control={form.control} name="title" label={copy.title} />
+      <FormTextarea
+        control={form.control}
+        name="body"
+        label={copy.body}
+        rows={BODY_ROWS}
+      />
+      <ImageField image={form.image} />
+      <div className="grid grid-cols-2 gap-4">
+        <FormInput
+          control={form.control}
+          name="link"
+          label={copy.link}
+          placeholder={copy.linkPlaceholder}
+        />
+        <FormSelect
+          control={form.control}
+          name="cta"
+          label={copy.cta}
+          options={form.ctaOptions}
+        />
+      </div>
+      <FormSelect
+        control={form.control}
+        name="sponsorId"
+        label={copy.sponsor}
+        options={form.sponsorOptions}
+        placeholder={copy.noSponsor}
+      />
+    </Card>
+  );
+}

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { Role } from '@/constants/roles';
+import { useUpdates } from '@/features/announcements';
 import { useListTodayVisitsQuery } from '@/features/visits';
 import { useNow } from '@/hooks/useNow';
 import { selectActiveRole } from '@/lib/session';
@@ -11,7 +12,7 @@ import {
   useListNotificationsQuery,
   useMarkNotificationsReadMutation,
 } from '../api';
-import { INBOX_PAGE_SIZE, INBOX_TICK_MS } from '../constants';
+import { INBOX_PAGE_SIZE, INBOX_TICK_MS, InboxTab } from '../constants';
 import { notificationsCopy } from '../copy';
 import { destinationOf, toNotificationItem } from '../utils';
 
@@ -31,6 +32,8 @@ export function useInbox() {
   const visits = useListTodayVisitsQuery();
   const [markRead] = useMarkNotificationsReadMutation();
   const [isOpen, setIsOpen] = useState(false);
+  const [tab, setTab] = useState<InboxTab>(InboxTab.notifications);
+  const updates = useUpdates(isOpen && tab === InboxTab.updates);
   const [reportId, setReportId] = useState<string | null>(null);
   const now = useNow(INBOX_TICK_MS);
   const views = data?.items ?? [];
@@ -58,6 +61,17 @@ export function useInbox() {
     markAllRead: () => {
       markRead(unreadIds.slice(0, MARK_READ_LIMIT)).catch(() => undefined);
     },
+    tab,
+    tabs: [
+      {
+        value: InboxTab.notifications,
+        label: notificationsCopy.tabs.notifications,
+      },
+      { value: InboxTab.updates, label: notificationsCopy.tabs.updates },
+    ],
+    setTab,
+    /** RxDictate's announcements for this person's inbox. */
+    updates,
     /** The report a notification opened, read over the page. */
     reportId,
     closeReport: () => setReportId(null),

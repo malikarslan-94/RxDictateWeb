@@ -100,7 +100,11 @@ export const clinicApi = baseApi.injectEndpoints({
       query: (body) => ({ url: '/settings/me', method: 'PATCH', body }),
       rawResponseSchema: settingsViewSchema,
       // What suggestions answer, and whether a record can link, follow settings.
-      invalidatesTags: [ApiTag.Medicine, ApiTag.PatientPortal],
+      invalidatesTags: [
+        ApiTag.Medicine,
+        ApiTag.PatientPortal,
+        ApiTag.Announcement,
+      ],
       // The answer is every setting as it now applies.
       async onQueryStarted(_body, { dispatch, queryFulfilled }) {
         try {
@@ -122,7 +126,11 @@ export const clinicApi = baseApi.injectEndpoints({
         body,
       }),
       rawResponseSchema: settingsViewSchema,
-      invalidatesTags: [ApiTag.Medicine, ApiTag.PatientPortal],
+      invalidatesTags: [
+        ApiTag.Medicine,
+        ApiTag.PatientPortal,
+        ApiTag.Announcement,
+      ],
       async onQueryStarted(_body, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;

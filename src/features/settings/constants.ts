@@ -11,7 +11,8 @@ export const SETTINGS_SECTIONS: readonly {
     | 'patientAccess'
     | 'voice'
     | 'security'
-    | 'printing';
+    | 'printing'
+    | 'updates';
   icon: IconName;
   path: string;
 }[] = [
@@ -23,6 +24,7 @@ export const SETTINGS_SECTIONS: readonly {
   { key: 'voice', icon: 'mic', path: Routes.settingsVoice },
   { key: 'security', icon: 'shield', path: Routes.settingsSecurity },
   { key: 'printing', icon: 'printer', path: Routes.settingsPrinting },
+  { key: 'updates', icon: 'bell', path: Routes.settingsUpdates },
 ];
 
 /** How long dictation audio is kept after approval, in days. */

@@ -7,6 +7,10 @@ import {
   PlatformHomeScreen,
   PlatformTeamScreen,
 } from '@/features/admin';
+import {
+  AnnouncementEditorScreen,
+  AnnouncementsScreen,
+} from '@/features/announcements';
 import { PatientBookingScreen, ScheduleScreen } from '@/features/appointments';
 import { Routes } from '@/constants/routes';
 import {
@@ -50,6 +54,7 @@ import {
   LocationsSettingsScreen,
   MedicinesSettingsScreen,
   PatientAccessSettingsScreen,
+  UpdatesSettingsScreen,
   PrintingSettingsScreen,
   ProfileSettingsScreen,
   SecuritySettingsScreen,
@@ -106,6 +111,18 @@ export const router = createBrowserRouter([
               },
               { path: Routes.platformCompany, element: <CompanyScreen /> },
               { path: Routes.platformTeam, element: <PlatformTeamScreen /> },
+              {
+                path: Routes.platformAnnouncements,
+                element: <AnnouncementsScreen />,
+              },
+              {
+                path: Routes.platformAnnouncementNew,
+                element: <AnnouncementEditorScreen />,
+              },
+              {
+                path: Routes.platformAnnouncement,
+                element: <AnnouncementEditorScreen />,
+              },
             ],
           },
         ],
@@ -229,6 +246,10 @@ export const router = createBrowserRouter([
                       {
                         path: Routes.settingsPatientAccess,
                         element: <PatientAccessSettingsScreen />,
+                      },
+                      {
+                        path: Routes.settingsUpdates,
+                        element: <UpdatesSettingsScreen />,
                       },
                     ],
                   },

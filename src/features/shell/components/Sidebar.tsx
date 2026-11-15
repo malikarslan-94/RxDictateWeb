@@ -1,3 +1,4 @@
+import { AnnouncementCard } from '@/features/announcements';
 import { Avatar, BrandMark, Button, Icon, IconButton, Wordmark } from '@/ui';
 import { cx } from '@/utils/classes';
 
@@ -80,9 +81,17 @@ export function Sidebar({ shell }: { shell: Shell }) {
         )}
       </nav>
 
+      {/* Never beside the consult: the rail has no room, and it's no place for news. */}
+      {compact ? null : (
+        <div className="mt-auto">
+          <AnnouncementCard />
+        </div>
+      )}
+
       <div
         className={cx(
-          'mt-auto flex items-center gap-2 border-t border-border pt-4',
+          'flex items-center gap-2 border-t border-border pt-4',
+          compact && 'mt-auto',
           compact ? 'w-full flex-col' : '',
         )}
       >

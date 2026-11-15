@@ -17,6 +17,7 @@ export const shellCopy = {
     medicines: 'Medicines',
     review: 'Review queue',
     companies: 'Companies',
+    announcements: 'Announcements',
     team: 'Team',
     products: 'Products',
     upload: 'Upload CSV',

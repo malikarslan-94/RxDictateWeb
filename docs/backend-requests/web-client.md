@@ -495,6 +495,22 @@ merged proposal shows beside the national row too.
    expected string to have >=1 characters". Say it the way the forms do
    ("Enter the brand name"), or send a code per field the app can word.
 
+## 20. Announcements: a medicine search for the console
+
+Status: **Open** (15 Nov 2026), against clinic-api `e812c09`.
+
+A `product` announcement needs `drugId`, an active national medicine, but
+nobody on the platform can search the catalog: `GET /drugs` needs
+`drug.search`, which only doctors and medicine managers hold, and it searches
+a clinic's lists. So the console can't start a product announcement; it
+offers seminar, event and update, and edits an existing product
+announcement without changing its medicine.
+
+Asked: a search of active national medicines for whoever holds
+`announcement.create`, e.g. `GET /announcements/products?q=` answering
+`{ id, brand, strength, form, company }[]`, independent of any clinic's
+lists and of `medicines.source`.
+
 ## Already known from testing (not web-specific)
 
 - **`PATCH /practice` replaces `features` (and `settings`) whole.**

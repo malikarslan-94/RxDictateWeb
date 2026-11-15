@@ -268,6 +268,10 @@ export const baseQuery: BaseQueryFn<
       toastShown({ tone: ToastTone.success, message: extraOptions.success }),
     );
   }
+  // A file the server sends as it is (a CSV) has no envelope to unwrap.
+  if (typeof result.data === 'string') {
+    return { data: result.data, meta: result.meta };
+  }
   const body = result.data as SuccessBody<unknown> | undefined;
   return {
     data: body?.data,

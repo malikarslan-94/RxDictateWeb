@@ -1,5 +1,6 @@
 export const notificationsCopy = {
   title: 'Notifications',
+  tabs: { notifications: 'Clinic', updates: 'Updates' },
   activity: 'Activity',
   noActivity: 'Nothing yet today. Your assistant’s updates show up here.',
   empty: 'Nothing yet. Updates from your clinic show up here.',

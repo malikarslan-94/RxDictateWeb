@@ -28,6 +28,9 @@ export const Routes = {
   platformCompanies: '/platform/companies',
   platformCompany: '/platform/companies/:id',
   platformTeam: '/platform/team',
+  platformAnnouncements: '/platform/announcements',
+  platformAnnouncementNew: '/platform/announcements/new',
+  platformAnnouncement: '/platform/announcements/:id',
 
   /** A medicine company's own area. `/company` opens its products. */
   company: '/company',
@@ -58,6 +61,7 @@ export const Routes = {
   settingsPrinting: '/settings/printing',
   settingsMedicines: '/settings/medicines',
   settingsPatientAccess: '/settings/patient-access',
+  settingsUpdates: '/settings/updates',
 
   // Both
   patients: '/patients',
@@ -148,6 +152,11 @@ export function reviewPath(submissionId: string) {
 /** One of a company's own submissions. */
 export function companySubmissionPath(submissionId: string) {
   return Routes.companySubmission.replace(':id', submissionId);
+}
+
+/** One announcement in the console. */
+export function announcementPath(announcementId: string) {
+  return Routes.platformAnnouncement.replace(':id', announcementId);
 }
 
 export function platformCompanyPath(companyId: string) {

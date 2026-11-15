@@ -1,6 +1,8 @@
+import { RegisterDialog, UpdatesList } from '@/features/announcements';
 import { ReportDialog } from '@/features/reports';
-import { IconButton, Popover, TextLink } from '@/ui';
+import { IconButton, Popover, Segmented, TextLink } from '@/ui';
 
+import { InboxTab } from '../constants';
 import { notificationsCopy } from '../copy';
 import type { Inbox } from '../hooks/useInbox';
 import { NotificationRow } from './NotificationRow';
@@ -33,16 +35,24 @@ export function NotificationsBell({ inbox }: { inbox: Inbox }) {
           </span>
         }
       >
-        <div className="mb-3 flex items-center justify-between">
-          <p className="text-section">{notificationsCopy.title}</p>
-          {inbox.canMarkAllRead ? (
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <Segmented
+            label={notificationsCopy.title}
+            options={inbox.tabs}
+            value={inbox.tab}
+            onChange={inbox.setTab}
+            size="small"
+          />
+          {inbox.tab === InboxTab.notifications && inbox.canMarkAllRead ? (
             <TextLink
               label={notificationsCopy.markAllRead}
               onClick={inbox.markAllRead}
             />
           ) : null}
         </div>
-        {inbox.items.length === 0 ? (
+        {inbox.tab === InboxTab.updates ? (
+          <UpdatesList slot={inbox.updates} />
+        ) : inbox.items.length === 0 ? (
           <p className="text-meta text-ink-secondary">
             {notificationsCopy.empty}
           </p>
@@ -54,6 +64,12 @@ export function NotificationsBell({ inbox }: { inbox: Inbox }) {
           </ul>
         )}
       </Popover>
+      {inbox.updates.registering ? (
+        <RegisterDialog
+          item={inbox.updates.registering}
+          onClose={inbox.updates.closeRegister}
+        />
+      ) : null}
       {inbox.reportId ? (
         <ReportDialog reportId={inbox.reportId} onClose={inbox.closeReport} />
       ) : null}

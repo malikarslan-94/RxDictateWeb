@@ -1,5 +1,6 @@
 import { LiveStatus, PageHeader, StatTile, StateMessage } from '@/components';
 import { HotkeyLabel } from '@/constants/keys';
+import { AnnouncementBanner } from '@/features/announcements';
 import { ActivityCard, NotificationsBell } from '@/features/notifications';
 import { PatientPickerDialog } from '@/features/patients';
 import { Icon, Kbd } from '@/ui';
@@ -34,6 +35,7 @@ export function TodayScreen() {
           </>
         }
       />
+      <AnnouncementBanner />
 
       <div className="flex gap-6">
         <div className="flex min-w-0 flex-1 flex-col gap-6">

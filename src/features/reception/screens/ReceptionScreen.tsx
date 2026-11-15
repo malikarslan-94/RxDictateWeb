@@ -1,4 +1,5 @@
 import { LiveStatus, PageHeader, StatTile, StateMessage } from '@/components';
+import { AnnouncementBanner } from '@/features/announcements';
 import { BookAppointmentDialog } from '@/features/appointments';
 import { NotificationsBell, useInbox } from '@/features/notifications';
 import { UploadReportDialog } from '@/features/reports';
@@ -21,6 +22,7 @@ export function ReceptionScreen() {
         title={receptionCopy.title}
         actions={<NotificationsBell inbox={inbox} />}
       />
+      <AnnouncementBanner />
       <div className="flex items-start gap-6">
         <div className="flex min-w-0 flex-1 flex-col gap-6">
           <div className="flex gap-4">

@@ -9,6 +9,7 @@ export const settingsCopy = {
     voice: 'Voice and microphone',
     security: 'Security',
     printing: 'Printing',
+    updates: 'Updates and events',
   },
   profile: {
     subtitle: 'Printed at the top of every prescription.',

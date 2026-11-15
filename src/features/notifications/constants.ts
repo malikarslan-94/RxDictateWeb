@@ -6,6 +6,13 @@ import type { IconName } from '@/ui';
 export const NotificationType = notificationTypeSchema.enum;
 export type NotificationType = AnyNotificationType;
 
+/** The bell's two lists: the clinic's own news, and RxDictate's updates. */
+export const InboxTab = {
+  notifications: 'notifications',
+  updates: 'updates',
+} as const;
+export type InboxTab = (typeof InboxTab)[keyof typeof InboxTab];
+
 /** Fetched for the bell's unread count and the latest few. */
 export const INBOX_PAGE_SIZE = 20;
 
@@ -34,6 +41,7 @@ export const NOTIFICATION_ICON: Record<
   'report.uploaded': { icon: 'file', className: QUIET },
   'vitals.recorded': { icon: 'activity', className: QUIET },
   'appointment.booked': { icon: 'calendar', className: QUIET },
+  'announcement.reminder': { icon: 'bell', className: QUIET },
   'voice.segmentFailed': {
     icon: 'alert',
     className: 'bg-danger-soft text-danger',

@@ -2,8 +2,8 @@
 
 **Status:** agreed direction (1 Nov 2026). Phases 1 to 3 are built on the server and the web
 (2–3 Nov 2026); the patient's own screens wait for the mobile app. Phase 4 (review
-queue, companies, console) is built on the server and the web (11 Nov 2026). Each remaining phase at the end becomes a clinic-api prompt,
-then the web side.
+queue, companies, console) is built on the server and the web (11 Nov 2026), and
+phase 5 (announcements) on the server and the web (15 Nov 2026).
 
 ## Why
 
@@ -392,9 +392,13 @@ added", "prescription approved"), which stay as they are.
   later.
 - Patients make their own accounts. Linking a record needs a matching phone
   plus a clinic invite or a printed prescription's code.
+- Sponsored product promotion is allowed (11 Nov 2026): always labelled
+  "Sponsored", about one national product, and never touching medicine
+  suggestions, the consult or the printout.
+- Only RxDictate's team writes and publishes announcements in phase 5,
+  including sponsored ones it sets up for a company. Company authoring,
+  through the review queue, comes later.
 
 **Still open:**
 
-- Whether sponsored _product_ promotion is allowed at all, as opposed to
-  events and seminars.
 - Plans and pricing, and so which entitlements exist.
