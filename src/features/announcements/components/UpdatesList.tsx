@@ -24,25 +24,23 @@ export function UpdatesList({ slot }: UpdatesListProps) {
       {slot.entries.map((entry) => (
         <li
           key={entry.id}
-          className="flex flex-col gap-2 border-b border-border pb-4 last:border-b-0"
+          className="flex items-start gap-2 border-b border-border pb-4 last:border-b-0"
         >
-          <div className="flex items-start gap-2">
-            <div className="min-w-0 flex-1">
-              <AnnouncementMeta item={entry} />
-            </div>
-            <IconButton
-              icon="close"
-              size="small"
-              tone="plain"
-              label={copy.slot.dismiss}
-              onClick={entry.dismiss}
-            />
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <AnnouncementMeta item={entry} />
+            <p className="text-body font-bold">{entry.title}</p>
+            <p className="line-clamp-3 text-meta text-ink-secondary">
+              {entry.body}
+            </p>
+            <AnnouncementActions entry={entry} busy={slot.isBusy} compact />
           </div>
-          <p className="text-body font-bold">{entry.title}</p>
-          <p className="line-clamp-3 text-meta text-ink-secondary">
-            {entry.body}
-          </p>
-          <AnnouncementActions entry={entry} busy={slot.isBusy} compact />
+          <IconButton
+            icon="close"
+            size="small"
+            tone="plain"
+            label={copy.slot.dismiss}
+            onClick={entry.dismiss}
+          />
         </li>
       ))}
     </ul>

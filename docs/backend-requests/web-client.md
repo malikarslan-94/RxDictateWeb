@@ -515,6 +515,23 @@ Asked: a search of active national medicines for whoever holds
 `{ id, brand, strength, form, company }[]`, independent of any clinic's
 lists and of `medicines.source`.
 
+## 21. Found in testing all three apps (15 Nov 2026)
+
+Status: **Open**, against clinic-api `39121de`. Seen with the web app, and the
+phone app on the iOS simulator, against a local clinic-api.
+
+1. **The phone's live connection is refused.** React Native's WebSocket on
+   iOS sends the API's own address as `Origin` (`http://localhost:3000`
+   locally). The upgrade handler checks it against `CORS_ORIGINS` and answers
+   403, so the phone shows "Reconnecting…" for good whenever the list isn't
+   `*`. The web is unaffected: in development Vite strips `Origin`, and a
+   deployed web app's origin is on the list.
+2. **The general rate limit counts by IP address.** 300 requests in 15
+   minutes is shared by every computer behind one connection, and a clinic's
+   reception and doctor usually share one. Browser testing reached it in a
+   few minutes, and the web then reads "Can't reach the server". Count a
+   signed-in request by its user, and an anonymous one by IP.
+
 ## Already known from testing (not web-specific)
 
 - **`PATCH /practice` replaces `features` (and `settings`) whole.**
