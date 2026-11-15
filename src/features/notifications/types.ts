@@ -13,4 +13,6 @@ export type NotificationItem = {
 
 /** Where opening a notification goes, for the role that opened it. */
 export type InboxDestination =
-  { kind: 'report'; reportId: string } | { kind: 'page'; path: string };
+  | { kind: 'report'; reportId: string }
+  | { kind: 'page'; path: string }
+  | { kind: 'updates' };

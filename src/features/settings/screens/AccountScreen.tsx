@@ -1,4 +1,5 @@
 import { FormInput, PageHeader } from '@/components';
+import { SponsoredSettingCard } from '@/features/announcements';
 import { LogoutDialog } from '@/features/auth';
 import { LockSettingsCard } from '@/features/lock';
 import { Avatar, Button, Card, Icon, StatusChip } from '@/ui';
@@ -85,6 +86,7 @@ export function AccountScreen() {
           </div>
           <p className="text-meta text-ink-secondary">{account.worksAtHint}</p>
         </Card>
+        <SponsoredSettingCard />
         <LockSettingsCard canChangeTime={false} />
         <div className="flex items-center justify-between">
           <Button

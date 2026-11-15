@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
-import { Role } from '@/constants/roles';
+import { Action, Role } from '@/constants/roles';
 import { useUpdates } from '@/features/announcements';
 import { useListTodayVisitsQuery } from '@/features/visits';
+import { useCan } from '@/hooks/useCan';
 import { useNow } from '@/hooks/useNow';
 import { selectActiveRole } from '@/lib/session';
 import { useAppSelector } from '@/store/hooks';
@@ -28,8 +29,10 @@ const MARK_READ_LIMIT = 200;
 export function useInbox() {
   const navigate = useNavigate();
   const isDoctor = useAppSelector(selectActiveRole) === Role.doctor;
+  const canSeeVisits = useCan(Action['visit.read']);
   const { data } = useListNotificationsQuery(INBOX_PAGE_SIZE);
-  const visits = useListTodayVisitsQuery();
+  // A medicine manager has no list of patients to go to.
+  const visits = useListTodayVisitsQuery(undefined, { skip: !canSeeVisits });
   const [markRead] = useMarkNotificationsReadMutation();
   const [isOpen, setIsOpen] = useState(false);
   const [tab, setTab] = useState<InboxTab>(InboxTab.notifications);
@@ -44,10 +47,16 @@ export function useInbox() {
     items: views.map((view) => ({
       ...toNotificationItem(view, now),
       open: () => {
-        setIsOpen(false);
         // Marking read is a courtesy: a failure mustn't stop them going on.
         if (!view.readAt) markRead([view.id]).catch(() => undefined);
         const destination = destinationOf(view, isDoctor, visits.data ?? []);
+        if (destination?.kind === 'updates') {
+          // From Activity too: the bell opens on Updates.
+          setTab(InboxTab.updates);
+          setIsOpen(true);
+          return;
+        }
+        setIsOpen(false);
         if (destination?.kind === 'report') setReportId(destination.reportId);
         if (destination?.kind === 'page') navigate(destination.path);
       },

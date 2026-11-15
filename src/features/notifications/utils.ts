@@ -22,13 +22,17 @@ export function toNotificationItem(
 /**
  * What a notification is about, as a place this role may go. A visit's
  * news names the visit, so its patient comes from today's list; a visit
- * that isn't on it has nowhere to go.
+ * that isn't on it has nowhere to go. A reminder's seminar or event is in
+ * Updates, beside it.
  */
 export function destinationOf(
   notification: Pick<NotificationView, 'type' | 'refId'>,
   isDoctor: boolean,
   todayVisits: readonly VisitView[],
 ): InboxDestination | null {
+  if (notification.type === NotificationType['announcement.reminder']) {
+    return { kind: 'updates' };
+  }
   const id = notification.refId;
   if (!id) return null;
   switch (notification.type) {
