@@ -34,6 +34,7 @@ export function emptyAnnouncementForm(
     cta: AnnouncementCta.none,
     imageKey: null,
     sponsorId: '',
+    drugId: '',
     eventDate: '',
     startsTime: '',
     endsTime: '',
@@ -61,6 +62,7 @@ export function toAnnouncementForm(view: AnnouncementView): AnnouncementForm {
     cta: view.cta,
     imageKey: view.imageKey,
     sponsorId: view.sponsor?.id ?? '',
+    drugId: view.drugId ?? '',
     eventDate: event ? toDateString(event.startsAt) : '',
     startsTime: event ? toTimeString(event.startsAt) : '',
     endsTime: event?.endsAt ? toTimeString(event.endsAt) : '',
@@ -128,8 +130,7 @@ export function toAnnouncementBody(
           onlineUrl: form.onlineUrl.trim() || null,
         }
       : null,
-    drugId:
-      form.kind === AnnouncementKind.product ? (kept?.drugId ?? null) : null,
+    drugId: form.kind === AnnouncementKind.product ? form.drugId || null : null,
     sponsorId: form.sponsorId || null,
     showFrom: fromDateString(form.showFrom),
     showUntil: endOfDay(form.showUntil),

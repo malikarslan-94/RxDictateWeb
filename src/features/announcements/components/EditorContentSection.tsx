@@ -9,6 +9,7 @@ import { Card } from '@/ui';
 import { announcementsCopy } from '../copy';
 import type { AnnouncementFormState } from '../hooks/useAnnouncementForm';
 import { ImageField } from './ImageField';
+import { ProductField } from './ProductField';
 
 const copy = announcementsCopy.editor;
 const BODY_ROWS = 5;
@@ -25,7 +26,6 @@ export function EditorContentSection({ form }: EditorContentSectionProps) {
         name="kind"
         label={copy.kind}
         options={form.kindOptions}
-        hint={form.isKindLocked ? copy.productKind : undefined}
       />
       <FormInput control={form.control} name="title" label={copy.title} />
       <FormTextarea
@@ -54,8 +54,9 @@ export function EditorContentSection({ form }: EditorContentSectionProps) {
         name="sponsorId"
         label={copy.sponsor}
         options={form.sponsorOptions}
-        placeholder={copy.noSponsor}
+        placeholder={form.sponsorPlaceholder}
       />
+      {form.isProduct ? <ProductField product={form.product} /> : null}
     </Card>
   );
 }

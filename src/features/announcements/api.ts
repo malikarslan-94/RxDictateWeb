@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import {
+  announcementProductViewSchema,
   announcementRegistrationViewSchema,
   announcementSlotViewSchema,
   announcementStateViewSchema,
@@ -12,6 +13,7 @@ import {
 import type {
   AnnouncementEventType,
   AnnouncementPlacement,
+  AnnouncementProductView,
   AnnouncementSlotView,
   AnnouncementStateView,
   AnnouncementStatsView,
@@ -20,6 +22,7 @@ import type {
   AudienceCountView,
   CreateAnnouncementBody,
   CreateAnnouncementImageBody,
+  SearchAnnouncementProductsQuery,
   UpdateAnnouncementBody,
   UploadTicket,
 } from '@/contract';
@@ -172,6 +175,15 @@ export const announcementsApi = baseApi.injectEndpoints({
       }),
       rawResponseSchema: audienceCountViewSchema,
     }),
+    /** The national catalog for a product announcement, whatever any clinic's lists say. */
+    searchAnnouncementProducts: build.query<
+      AnnouncementProductView[],
+      SearchAnnouncementProductsQuery
+    >({
+      query: (params) => ({ url: '/announcements/products', params }),
+      rawResponseSchema: z.array(announcementProductViewSchema),
+      providesTags: [ApiTag.Medicine],
+    }),
     getAnnouncementStats: build.query<AnnouncementStatsView, string>({
       query: (id) => `/announcements/${id}/stats`,
       rawResponseSchema: announcementStatsViewSchema,
@@ -215,6 +227,7 @@ export const {
   useWithdrawAnnouncementMutation,
   useCreateAnnouncementImageMutation,
   useCountAudienceQuery,
+  useSearchAnnouncementProductsQuery,
   useGetAnnouncementStatsQuery,
   useListRegistrationsQuery,
   useDownloadRegistrationsMutation,

@@ -75,3 +75,11 @@ export type PreviewItem = MetaLines & {
   /** The button's label, or null for none. */
   ctaLabel: string | null;
 };
+
+/** A medicine a product announcement can promote, or the one it does. */
+export type ProductRow = {
+  id: string;
+  name: string;
+  /** Its form and composition, when the search gave them. */
+  detail: string | null;
+};

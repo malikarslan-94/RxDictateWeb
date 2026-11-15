@@ -24,7 +24,6 @@ import {
   AnnouncementCta,
   AnnouncementKind,
   AudienceRole,
-  NEW_KINDS,
   Placement,
   SPONSOR_PAGE_SIZE,
 } from '../constants';
@@ -38,6 +37,7 @@ import {
 import { announcementFormSchema } from '../schemas';
 import { useAnnouncementImage } from './useAnnouncementImage';
 import { useAudienceReach } from './useAudienceReach';
+import { useProductPicker } from './useProductPicker';
 
 const copy = announcementsCopy;
 const UNDATED_CTAS = [AnnouncementCta.learnMore, AnnouncementCta.none];
@@ -74,6 +74,7 @@ export function useAnnouncementForm(view: AnnouncementView | null) {
     onKey: (key) => setValue('imageKey', key, { shouldDirty: true }),
   });
   const reach = useAudienceReach(control, view);
+  const product = useProductPicker(control, view);
   const companyList = companies.data?.items ?? [];
   const sponsor = companyList.find(
     (company) => company.id === values.sponsorId,
@@ -90,22 +91,24 @@ export function useAnnouncementForm(view: AnnouncementView | null) {
     isSaveFloating: formState.isDirty && !saveRow.isInView,
     isSaving: creating.isLoading || updating.isLoading,
     saveLabel: view ? copy.editor.saveChanges : copy.editor.save,
-    isKindLocked: isProduct,
-    kindOptions: optionsOf(
-      isProduct ? [AnnouncementKind.product] : NEW_KINDS,
-      copy.kinds,
-    ),
+    isProduct,
+    product,
+    kindOptions: optionsOf(Object.values(AnnouncementKind), copy.kinds),
     ctaOptions: optionsOf(
       isDated ? Object.values(AnnouncementCta) : UNDATED_CTAS,
       copy.ctas,
     ),
+    // A product always has a sponsor: the company whose medicine it is.
     sponsorOptions: [
-      { value: '', label: copy.editor.noSponsor },
+      ...(isProduct ? [] : [{ value: '', label: copy.editor.noSponsor }]),
       ...companyList.map((company) => ({
         value: company.id,
         label: company.name,
       })),
     ],
+    sponsorPlaceholder: isProduct
+      ? copy.editor.chooseSponsor
+      : copy.editor.noSponsor,
     placementOptions: optionsOf(Object.values(Placement), copy.placements),
     roleOptions: optionsOf(Object.values(AudienceRole), copy.roles),
     specialtyOptions: optionsOf(SPECIALTIES, SPECIALTY_LABELS),
@@ -120,9 +123,7 @@ export function useAnnouncementForm(view: AnnouncementView | null) {
     preview: toPreview(values, {
       sponsorName: sponsor?.name ?? view?.sponsor?.name ?? null,
       imageUrl: image.previewUrl,
-      productName: view?.product
-        ? [view.product.brand, view.product.strength].filter(Boolean).join(' ')
-        : null,
+      productName: isProduct ? (product.chosen?.name ?? null) : null,
     }),
     submit: handleSubmit(async (typed) => {
       const body = toAnnouncementBody(typed, view);

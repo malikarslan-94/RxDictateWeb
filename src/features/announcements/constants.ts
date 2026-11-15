@@ -15,17 +15,9 @@ export const Placement = announcementPlacementSchema.enum;
 export const AnnouncementEvent = announcementEventTypeSchema.enum;
 export const AudienceRole = audienceRoleSchema.enum;
 
-/**
- * The kinds the console can start. A product needs a national medicine
- * picked, and the console can't search the catalog yet.
- * TODO(backend): docs/backend-requests/web-client.md §20, a medicine search
- * for the console.
- */
-export const NEW_KINDS = [
-  AnnouncementKind.seminar,
-  AnnouncementKind.event,
-  AnnouncementKind.update,
-] as const;
+/** A product's medicine: the sponsor's own, found as it's typed. */
+export const PRODUCT_SEARCH_LIMIT = 20;
+export const PRODUCT_SEARCH_DEBOUNCE_MS = 250;
 
 /** The console's status filter: every status, or one. */
 export const ALL_STATUSES = '';

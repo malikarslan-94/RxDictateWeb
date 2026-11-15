@@ -10,7 +10,7 @@ import {
   specialtySchema,
 } from '@/contract';
 
-import { AnnouncementCta } from './constants';
+import { AnnouncementCta, AnnouncementKind } from './constants';
 import { announcementsCopy } from './copy';
 
 const copy = announcementsCopy.editor;
@@ -33,7 +33,8 @@ const wholeNumber = (min: number, max: number) =>
 
 /**
  * The console's editor, as typed: dates are `YYYY-MM-DD`, times `HH:mm`,
- * cities one line. An event happens on one day.
+ * cities one line. An event happens on one day. A product is one of its
+ * sponsor's own medicines.
  */
 export const announcementFormSchema = z
   .object({
@@ -45,6 +46,8 @@ export const announcementFormSchema = z
     imageKey: z.string().nullable(),
     /** '' for RxDictate's own. */
     sponsorId: z.string(),
+    /** A product's medicine; '' until one is chosen. */
+    drugId: z.string(),
     eventDate: z.string(),
     startsTime: z.string(),
     endsTime: z.string(),
@@ -68,6 +71,10 @@ export const announcementFormSchema = z
     if (form.link && !isHttps(form.link)) issue('link', copy.linkInvalid);
     if (form.showUntil && form.showUntil < form.showFrom) {
       issue('showUntil', copy.untilAfter);
+    }
+    if (form.kind === AnnouncementKind.product) {
+      if (!form.sponsorId) issue('sponsorId', copy.sponsorRequired);
+      if (!form.drugId) issue('drugId', copy.productRequired);
     }
     if (!DATED_KINDS.includes(form.kind)) {
       if (

@@ -394,7 +394,8 @@ added", "prescription approved"), which stay as they are.
   plus a clinic invite or a printed prescription's code.
 - Sponsored product promotion is allowed (11 Nov 2026): always labelled
   "Sponsored", about one national product, and never touching medicine
-  suggestions, the consult or the printout.
+  suggestions, the consult or the printout. The product is the sponsor's own:
+  one it added or claimed (15 Nov 2026).
 - Only RxDictate's team writes and publishes announcements in phase 5,
   including sponsored ones it sets up for a company. Company authoring,
   through the review queue, comes later.

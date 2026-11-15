@@ -1,6 +1,11 @@
 import { APP_NAME } from '@/constants/app';
+import { commonCopy } from '@/constants/copy';
 import { DATED_KINDS } from '@/contract';
-import type { AnnouncementSlotView, AnnouncementView } from '@/contract';
+import type {
+  AnnouncementProductView,
+  AnnouncementSlotView,
+  AnnouncementView,
+} from '@/contract';
 import {
   formatClockTime,
   formatDayAndDate,
@@ -13,7 +18,12 @@ import {
   STATUS_TONE,
 } from './constants';
 import { announcementsCopy as copy } from './copy';
-import type { AnnouncementRow, SlotItem, StatusMark } from './types';
+import type {
+  AnnouncementRow,
+  ProductRow,
+  SlotItem,
+  StatusMark,
+} from './types';
 
 const MS_PER_HOUR = 60 * 60 * 1000;
 
@@ -25,10 +35,23 @@ const sponsorLineOf = (view: {
   return view.isSponsored ? copy.slot.sponsored : null;
 };
 
-const productNameOf = (
+/** A product as doctors see it named: brand and strength. */
+export const productNameOf = (
   product: { brand: string; strength: string } | null,
 ): string | null =>
   product ? [product.brand, product.strength].filter(Boolean).join(' ') : null;
+
+/** A search result in the editor's medicine field. */
+export function toProductRow(view: AnnouncementProductView): ProductRow {
+  return {
+    id: view.id,
+    name: productNameOf(view) ?? view.brand,
+    detail:
+      [commonCopy.medicineForms[view.form], view.composition]
+        .filter(Boolean)
+        .join(' · ') || null,
+  };
+}
 
 /** An announcement as a slot draws it. */
 export function toSlotItem(

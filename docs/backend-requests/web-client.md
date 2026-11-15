@@ -497,7 +497,11 @@ merged proposal shows beside the national row too.
 
 ## 20. Announcements: a medicine search for the console
 
-Status: **Open** (15 Nov 2026), against clinic-api `e812c09`.
+Status: **Shipped** in clinic-api `39121de` (15 Nov 2026). The console's
+editor now offers a product: choose the sponsor, then one of its medicines.
+The server also requires a product's medicine to be the sponsor's own
+(`drug.companyId`), refusing anything else with `VALIDATION_ERROR` on
+`drugId`, so a medicine no company has claimed can't be promoted.
 
 A `product` announcement needs `drugId`, an active national medicine, but
 nobody on the platform can search the catalog: `GET /drugs` needs
