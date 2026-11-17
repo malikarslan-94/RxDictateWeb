@@ -2,11 +2,11 @@ import { FormDateInput, FormInput, FormTimeInput } from '@/components';
 import { Card } from '@/ui';
 
 import { announcementsCopy } from '../copy';
-import type { AnnouncementFormState } from '../hooks/useAnnouncementForm';
+import type { EditorForm } from '../types';
 
 const copy = announcementsCopy.editor;
 
-export type EditorEventSectionProps = { form: AnnouncementFormState };
+export type EditorEventSectionProps = { form: EditorForm };
 
 /** A seminar or an event's day, times, and where it happens. */
 export function EditorEventSection({ form }: EditorEventSectionProps) {

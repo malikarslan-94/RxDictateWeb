@@ -517,8 +517,12 @@ lists and of `medicines.source`.
 
 ## 21. Found in testing all three apps (15 Nov 2026)
 
-Status: **Open**, against clinic-api `39121de`. Seen with the web app, and the
-phone app on the iOS simulator, against a local clinic-api.
+Status: **Shipped** in clinic-api `5207785` (15 Nov 2026). The live socket
+also accepts the server's own origin (the Origin's host equals the request's
+Host, or `X-Forwarded-Host` behind a trusted proxy), and a signed-in request
+counts against its user, an anonymous one against its IP. The limit stays 300
+per 15 minutes. Seen with the web app, and the phone app on the iOS simulator,
+against a local clinic-api at `39121de`.
 
 1. **The phone's live connection is refused.** React Native's WebSocket on
    iOS sends the API's own address as `Origin` (`http://localhost:3000`
@@ -531,6 +535,197 @@ phone app on the iOS simulator, against a local clinic-api.
    reception and doctor usually share one. Browser testing reached it in a
    few minutes, and the web then reads "Can't reach the server". Count a
    signed-in request by its user, and an anonymous one by IP.
+
+## 22. Announcements: chosen doctors, companies' own, allowances, who saw what
+
+Status: **Shipped** in clinic-api `b0977e2` (16 Nov 2026), and on the web
+against it. Decided with the product owner on 15 Nov 2026; the design doc
+(`docs/design/organisations-medicines-announcements.md`, sections 7 and 9
+and Decisions) says the same. Where the server settled what this left open:
+
+- a company's payload is strict at the top level too: `sponsorId`,
+  `placements`, `priority` or `maxShows` is a `VALIDATION_ERROR`;
+- `POST /company/announcements` answers the submission view, the product
+  routes the submission detail;
+- an image key is checked by its prefix, the uploading organisation's id;
+- `audience-count` from a company refuses clinics or people;
+- `?userId=` lists what is published and in its window for them, or that
+  they have a record of; `forPerson.inAudience` is the audience match alone;
+- a published one moved to another sponsor counts against the new one, in
+  the month it was first published.
+
+On the web: the console's editor chooses doctors by name, the list filters
+by company and by doctor, "Who it reached" shows for one announcement and for
+a sender, a company's page has its allowance, and the review queue shows a
+company's announcement as it would look and opens the draft it becomes. A
+company has an Announcements page to send one, follow it, and see its totals
+and registrations. Two gaps are in §23.
+
+What follows is the request as it was sent.
+
+**Now:**
+
+- The audience already takes `userIds`, but nobody on the platform can find a
+  doctor, so the console can't choose one. It only notes how many were chosen
+  some other way.
+- Only RxDictate's team writes announcements. A company asks outside the app.
+- Nothing limits how many announcements a company runs, or how many doctors
+  each one reaches.
+- The console sees totals only. It can't tell which doctors a company's
+  announcements reached, or what one doctor has been shown. A click is counted
+  on the announcement, not on the person.
+- Filtering the console's list by company needs nothing new: the web now sends
+  `sponsorId` (a company, or `none`).
+
+**Asked:**
+
+### 22a. Choosing doctors by name
+
+- `GET /announcements/people?q=&role=&limit=` for whoever holds
+  `announcement.create`: people with an active membership in an active
+  clinic, matched by name or by phone (local `03…` or E.164). `role` is an
+  `AudienceRole`; the console sends `doctor`. Never a patient, a company's
+  member or the platform's. Answers `announcementPersonViewSchema[]`:
+  `{ id, name, phone, roles: AudienceRole[], specialties, clinics: { id, name }[], cities: string[] }`.
+- `announcementViewSchema` gains `people: announcementPersonViewSchema[]`,
+  the people `audience.userIds` names, so the editor shows them by name. Someone
+  who has left every clinic still appears, with `clinics: []`.
+- Nothing else changes: `userIds` already narrows the audience, and
+  `audience-count` already counts it.
+
+### 22b. A company sends an announcement for review
+
+- **Permission:** `announcement.submit`, held by `companyAdmin` and
+  `companyEditor` (whoever holds `drug.submit`).
+- **Submission type `announcement.create`**, with its payload schema in
+  `SUBMISSION_PAYLOAD_SCHEMAS`:
+  - what it says: `kind`, `title`, `body`, `imageKey`, `link`, `cta`, `event`,
+    `drugId`, with the same rules as `createAnnouncementBodySchema`. A
+    `product` names one of the company's own active medicines, checked as the
+    console's is.
+  - what the company would like: `showFrom`, `showUntil`, and an `audience` of
+    `roles`, `specialties`, `provinces` and `cities` only. A company never
+    names clinics or people; it must not learn who works where.
+  - never sent: `sponsorId` is the sending company. `placements`, `priority`
+    and `maxShows` are RxDictate's to choose.
+- **Images and reach:** `POST /announcements/images` and
+  `POST /announcements/audience-count` also for `announcement.submit`, so the
+  company can add a picture and see how many people its wishes reach. An image
+  key may be used only by the organisation that uploaded it.
+- **Approving** (`POST /submissions/:id/approve`, no `decision`) creates the
+  announcement as a `draft` from the payload: the company as sponsor,
+  `placements: ['inbox.updates']`, priority 0, no cap. It isn't published.
+  RxDictate adjusts the audience, slots and dates in the console and publishes
+  it there, where the allowance is checked (22c).
+- `submissionViewSchema` gains `resultAnnouncementId` (null until approved),
+  and `announcementViewSchema` gains `submissionId` (null for one RxDictate
+  wrote), so each side links to the other.
+- Rejecting, asking for changes, withdrawing and sending again work as for
+  products. A company can't edit an announcement once approved; it asks
+  RxDictate.
+- **What the company sees afterwards:** `GET /company/announcements` (paged),
+  everything with this company as sponsor, whoever wrote it: title, kind,
+  status, `ended`, dates, and the totals of `announcementStatsViewSchema`.
+  Totals only. For its own seminars and events, the registrations as the
+  console sees them, since design section 9 lets a sponsor see whoever
+  registered: `GET /company/announcements/:id/registrations` and `.csv`.
+- **Live:** send the `announcements` topic to the sponsor company too, so its
+  list follows a publish or a takedown.
+
+### 22c. A company's allowance
+
+- On the company: `announcementAllowance: { postsPerMonth, peoplePerPost }`,
+  each a positive integer or `null` for no limit. Set with `PATCH
+/companies/:id` (`company.update`); both `null` by default, so nothing
+  changes until RxDictate sets one.
+- **What counts:** an announcement with that company as sponsor, in the
+  calendar month (Asia/Karachi) it was first published, whoever wrote it. A
+  draft doesn't count; one taken down after publishing still does.
+- **Checked when publishing** (`POST /announcements/:id/publish`), and on an
+  edit that widens a published one's audience:
+  - posts used up → `ANNOUNCEMENT_ALLOWANCE_USED` (409),
+    `details: { used, allowed, month }`;
+  - the audience reaches more people than `peoplePerPost` (the
+    `audience-count` number) → `ANNOUNCEMENT_REACH_OVER_ALLOWANCE` (409),
+    `details: { reach, allowed }`.
+- A company's submission is accepted whatever its allowance; only publishing
+  is refused.
+- `announcementAllowanceViewSchema`:
+  `{ postsPerMonth, peoplePerPost, usedThisMonth, month }`. It goes on the
+  console's company view, on the submission detail of an
+  `announcement.create` (for the reviewer), and on what the company reads
+  about itself.
+
+### 22d. Who saw what (RxDictate's console only)
+
+- **Permission:** `announcement.people.read`, for `platformAdmin`. Never a
+  company role. Each read writes an audit entry.
+- **Stored per person:** `AnnouncementState` gains `clicks`, `firstShownAt`
+  and `lastShownAt`. A `clicked` event adds to the person's `clicks` as well
+  as the total.
+- **One doctor:** `GET /announcements?userId=` lists what this person is in
+  the audience of now (as the slots work it out, over every clinic they're
+  active in), and what they have been shown before. Each row gains
+  `forPerson: { inAudience, shows, clicks, dismissed, reminded, registered,
+firstShownAt, lastShownAt } | null`, filled only when `userId` is sent. It
+  combines with `sponsorId`, `status` and `kind`, and needs
+  `announcement.people.read`.
+- **One company, by doctor:** `GET /announcements/reach?sponsorId=` (a
+  company, or `none`) or `?announcementId=`, paged: one row per person shown
+  at least one of them,
+  `{ person: announcementPersonViewSchema, announcements, shows, clicks, dismissed, lastShownAt }`,
+  where `announcements` is how many different ones they were shown, and
+  `dismissed` how many they dismissed. Most shows first.
+- `GET /company/announcements` stays totals only.
+
+### 22e. The contract, in one list
+
+- actions `announcement.submit` and `announcement.people.read`;
+- submission type `announcement.create`, its payload schema,
+  `resultAnnouncementId`, and `allowance` on the submission detail;
+- `announcementPersonViewSchema`; `people` and `submissionId` on
+  `announcementViewSchema`; `forPerson` on it when listed with `userId`;
+- `userId` on `listAnnouncementsQuerySchema`; the reach query and row;
+- `announcementAllowance` on the company's update body and view;
+  `announcementAllowanceViewSchema`;
+- the company's announcements list and its views;
+- error codes `ANNOUNCEMENT_ALLOWANCE_USED` and
+  `ANNOUNCEMENT_REACH_OVER_ALLOWANCE`.
+
+**The web app then:**
+
+- **Editor:** "Chosen doctors" under Who sees it: search by name or phone, each
+  one a chip with their clinic. It replaces the "Also limited to…" note.
+- **List:** a doctor filter beside the company one, with seen, clicked and
+  dismissed on each row.
+- **A company's page:** its allowance (editable), this month's use, and
+  "Doctors reached" from `/announcements/reach`.
+- **An announcement's page:** "Sent by" with a link to its review, and "Who
+  saw it" under the totals.
+- **Review queue:** the new type, shown as the banner preview with the
+  company's wishes and its allowance. Approving opens the new draft.
+- **The company's area:** an Announcements page to send one (the editor
+  without clinics, people, slots, priority or cap), follow its submissions,
+  and see its live ones with totals and registrations.
+- The two new error codes get their messages in `errorMessages.ts`.
+
+## 23. A company's announcement in the review queue: its medicine and image
+
+**Now:** for an `announcement.create`, `GET /submissions/:id` has `current:
+null` (the submission's `drugId` stays null) and the payload holds only
+`imageKey`. So the reviewer reads "One of the company's own" for a product's
+medicine and "Attached" for its image, and sees both only on the draft that
+approving makes. The company correcting one sees its chosen medicine as "The
+medicine chosen before".
+
+**Asked:** on the submission detail of an `announcement.create`, an
+`announcement` part: `{ product: { id, brand, strength } | null, image: {
+url, expiresAt } | null }`, the medicine `payload.drugId` names and a signed
+link to `payload.imageKey`, for the reviewer and the sender alike.
+
+**The web app then:** shows both in the review's preview and in the
+company's editor, and drops the two stand-in lines
+(`announcementsCopy.request.medicineLater`, `imageLater`).
 
 ## Already known from testing (not web-specific)
 

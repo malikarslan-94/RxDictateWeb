@@ -1,23 +1,16 @@
 import { PageHeader, Pager, StateMessage } from '@/components';
-import {
-  Button,
-  Icon,
-  Segmented,
-  Select,
-  StatusChip,
-  Table,
-  TableHead,
-  Td,
-  Th,
-  Tr,
-} from '@/ui';
+import { Button, Icon } from '@/ui';
 
+import { AnnouncementFilters } from '../components/AnnouncementFilters';
+import { AnnouncementsTable } from '../components/AnnouncementsTable';
+import { ChooseDoctorDialog } from '../components/ChooseDoctorDialog';
+import { ReachCard } from '../components/ReachCard';
 import { announcementsCopy } from '../copy';
 import { useAnnouncements } from '../hooks/useAnnouncements';
 
 const copy = announcementsCopy.list;
 
-/** The console's announcements, newest first. */
+/** The console's announcements, newest first, or who one sender's reached. */
 export function AnnouncementsScreen() {
   const page = useAnnouncements();
 
@@ -37,60 +30,37 @@ export function AnnouncementsScreen() {
           ) : null
         }
       />
-      <div className="flex flex-wrap items-center gap-4">
-        <Segmented
-          label={copy.status}
-          options={page.statusOptions}
-          value={page.status}
-          onChange={page.setStatus}
-        />
-        <div className="w-56">
-          <Select
-            label={copy.kind}
-            options={page.kindOptions}
-            value={page.kind}
-            onChange={page.setKind}
-          />
-        </div>
-      </div>
-      {page.rows.length > 0 ? (
-        <Table>
-          <TableHead>
-            <Th>{copy.columns.title}</Th>
-            <Th>{copy.columns.kind}</Th>
-            <Th>{copy.columns.from}</Th>
-            <Th>{copy.columns.window}</Th>
-            <Th>{copy.columns.status}</Th>
-          </TableHead>
-          <tbody>
-            {page.rows.map((row) => (
-              <Tr key={row.id} onClick={() => page.open(row.id)}>
-                <Td className="font-bold">{row.title}</Td>
-                <Td>{row.kind}</Td>
-                <Td>{row.from}</Td>
-                <Td>{row.window}</Td>
-                <Td>
-                  <StatusChip label={row.status.label} tone={row.status.tone} />
-                </Td>
-              </Tr>
-            ))}
-          </tbody>
-        </Table>
+      <AnnouncementFilters list={page} />
+      {page.reachSender ? (
+        // A fresh first page for each sender.
+        <ReachCard key={page.reachSender} sponsorId={page.reachSender} />
       ) : (
-        <StateMessage
-          isLoading={page.isLoading}
-          error={page.error}
-          onRetry={page.retry}
-          empty={copy.empty}
-        />
+        <>
+          {page.rows.length > 0 ? (
+            <AnnouncementsTable rows={page.rows} onOpen={page.open} />
+          ) : (
+            <StateMessage
+              isLoading={page.isLoading}
+              error={page.error}
+              onRetry={page.retry}
+              empty={copy.empty}
+            />
+          )}
+          <Pager
+            showing={page.showing}
+            canGoBack={page.canGoBack}
+            canGoOn={page.canGoOn}
+            onPrevious={page.previous}
+            onNext={page.next}
+          />
+        </>
       )}
-      <Pager
-        showing={page.showing}
-        canGoBack={page.canGoBack}
-        canGoOn={page.canGoOn}
-        onPrevious={page.previous}
-        onNext={page.next}
-      />
+      {page.person.isChoosing ? (
+        <ChooseDoctorDialog
+          onChoose={page.person.pick}
+          onClose={page.person.close}
+        />
+      ) : null}
     </div>
   );
 }

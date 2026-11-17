@@ -14,10 +14,12 @@ import {
 import { PatientBookingScreen, ScheduleScreen } from '@/features/appointments';
 import { Routes } from '@/constants/routes';
 import {
+  CompanyAnnouncementsScreen,
   CompanyGate,
   CompanySubmissionScreen,
   CompanySubmissionsScreen,
   CompanyTeamScreen,
+  SendAnnouncementScreen,
   ProductsScreen,
   UploadProductsScreen,
 } from '@/features/company';
@@ -152,6 +154,18 @@ export const router = createBrowserRouter([
                   {
                     path: Routes.companySubmission,
                     element: <CompanySubmissionScreen />,
+                  },
+                  {
+                    path: Routes.companyAnnouncementCorrect,
+                    element: <SendAnnouncementScreen />,
+                  },
+                  {
+                    path: Routes.companyAnnouncements,
+                    element: <CompanyAnnouncementsScreen />,
+                  },
+                  {
+                    path: Routes.companyAnnouncementNew,
+                    element: <SendAnnouncementScreen />,
                   },
                   { path: Routes.companyTeam, element: <CompanyTeamScreen /> },
                 ],

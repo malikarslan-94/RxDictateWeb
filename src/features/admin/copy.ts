@@ -45,6 +45,16 @@ export const adminCopy = {
       contactPhone: 'Contact phone',
       added: 'Added',
     },
+    allowance: {
+      title: 'Announcements',
+      hint: 'How many it may publish a month, and how many people each may reach. Publishing past either is refused.',
+      posts: 'Posts a month',
+      people: 'People per post',
+      used: (month: string) => `Published in ${month}`,
+      noLimit: 'No limit',
+      change: 'Change allowance',
+      announcements: 'Its announcements',
+    },
     suspendDialog: {
       title: (name: string) => `Suspend ${name}?`,
       body: 'Its staff are signed out of it at once, and its waiting submissions wait. Its products stay in the catalog, because doctors already rely on them.',
@@ -77,6 +87,15 @@ export const adminCopy = {
       drapLicenceNo: 'Enter its DRAP licence number',
       adminName: 'Enter the name of who runs it',
     },
+  },
+  allowanceForm: {
+    title: (name: string) => `${name}’s allowance`,
+    posts: 'Posts a month',
+    people: 'People per post',
+    hint: 'Leave blank for no limit.',
+    invalid: 'Enter a whole number in range, or leave it blank',
+    save: 'Save allowance',
+    cancel: 'Cancel',
   },
   team: {
     title: 'RxDictate team',

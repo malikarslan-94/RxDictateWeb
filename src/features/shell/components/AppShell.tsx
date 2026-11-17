@@ -11,7 +11,8 @@ import { Sidebar } from './Sidebar';
 export function AppShell() {
   const shell = useShell();
   return (
-    <div className="flex h-screen bg-bg">
+    // Only the page scrolls; the window never does, so the menu stays put.
+    <div className="relative flex h-screen overflow-hidden bg-bg">
       <Sidebar shell={shell} />
       <div className="flex min-w-0 flex-1 flex-col">
         {shell.isLiveInterrupted ? <LiveNotice /> : null}

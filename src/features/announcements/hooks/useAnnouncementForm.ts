@@ -26,6 +26,7 @@ import {
   AudienceRole,
   Placement,
   SPONSOR_PAGE_SIZE,
+  UNDATED_CTAS,
 } from '../constants';
 import { announcementsCopy } from '../copy';
 import {
@@ -35,17 +36,13 @@ import {
   toPreview,
 } from '../formValues';
 import { announcementFormSchema } from '../schemas';
+import { optionsOf } from '../utils';
 import { useAnnouncementImage } from './useAnnouncementImage';
 import { useAudienceReach } from './useAudienceReach';
+import { usePeoplePicker } from './usePeoplePicker';
 import { useProductPicker } from './useProductPicker';
 
 const copy = announcementsCopy;
-const UNDATED_CTAS = [AnnouncementCta.learnMore, AnnouncementCta.none];
-
-const optionsOf = <V extends string>(
-  values: readonly V[],
-  labels: Record<V, string>,
-) => values.map((value) => ({ value, label: labels[value] }));
 
 /** Writing an announcement: a new draft, or changes to one already made. */
 export function useAnnouncementForm(view: AnnouncementView | null) {
@@ -75,6 +72,8 @@ export function useAnnouncementForm(view: AnnouncementView | null) {
   });
   const reach = useAudienceReach(control, view);
   const product = useProductPicker(control, view);
+  const people = usePeoplePicker(control, view);
+  const chosenClinics = view?.audience.organisationIds.length ?? 0;
   const companyList = companies.data?.items ?? [];
   const sponsor = companyList.find(
     (company) => company.id === values.sponsorId,
@@ -93,6 +92,7 @@ export function useAnnouncementForm(view: AnnouncementView | null) {
     saveLabel: view ? copy.editor.saveChanges : copy.editor.save,
     isProduct,
     product,
+    people,
     kindOptions: optionsOf(Object.values(AnnouncementKind), copy.kinds),
     ctaOptions: optionsOf(
       isDated ? Object.values(AnnouncementCta) : UNDATED_CTAS,
@@ -113,13 +113,9 @@ export function useAnnouncementForm(view: AnnouncementView | null) {
     roleOptions: optionsOf(Object.values(AudienceRole), copy.roles),
     specialtyOptions: optionsOf(SPECIALTIES, SPECIALTY_LABELS),
     provinceOptions: optionsOf(PROVINCES, PROVINCE_LABELS),
-    pickedOutNote: view
-      ? (() => {
-          const count =
-            view.audience.organisationIds.length + view.audience.userIds.length;
-          return count > 0 ? copy.editor.pickedOut(count) : null;
-        })()
-      : null,
+    // Clinics named one by one are kept as they were; people are chosen above.
+    pickedOutNote:
+      chosenClinics > 0 ? copy.editor.pickedOut(chosenClinics) : null,
     preview: toPreview(values, {
       sponsorName: sponsor?.name ?? view?.sponsor?.name ?? null,
       imageUrl: image.previewUrl,

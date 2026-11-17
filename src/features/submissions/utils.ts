@@ -28,6 +28,10 @@ export function submissionTitle(
   view: SubmissionView,
   current: DrugView | null = null,
 ): string {
+  // An announcement is named by its own title, never by a subject.
+  if (view.type === SubmissionType['announcement.create']) {
+    return text(view.payload.title) ?? copy.untitledAnnouncement;
+  }
   if (view.subject) {
     return [view.subject.brand, view.subject.strength]
       .filter(Boolean)

@@ -32,9 +32,9 @@ const wholeNumber = (min: number, max: number) =>
   }, copy.numberInvalid);
 
 /**
- * The console's editor, as typed: dates are `YYYY-MM-DD`, times `HH:mm`,
- * cities one line. An event happens on one day. A product is one of its
- * sponsor's own medicines.
+ * The editor, as typed: dates are `YYYY-MM-DD`, times `HH:mm`, cities one
+ * line. An event happens on one day. A product is one of its sponsor's own
+ * medicines. A company's form is the same, with itself as the sponsor.
  */
 export const announcementFormSchema = z
   .object({
@@ -64,6 +64,8 @@ export const announcementFormSchema = z
     specialties: z.array(specialtySchema),
     provinces: z.array(provinceSchema),
     cities: z.string().max(2000),
+    /** Doctors chosen by name. A company's form never has any. */
+    userIds: z.array(z.string()),
   })
   .superRefine((form, ctx) => {
     const issue = (path: string, message: string) =>

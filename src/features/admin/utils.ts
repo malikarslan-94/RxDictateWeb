@@ -1,8 +1,51 @@
 import { PROVINCE_LABELS } from '@/contract';
-import type { CompanyView, CreateCompanyBody } from '@/contract';
+import type {
+  AnnouncementAllowance,
+  AnnouncementAllowanceView,
+  CompanyView,
+  CreateCompanyBody,
+} from '@/contract';
+import { formatMonth } from '@/utils/date';
 import { toE164 } from '@/utils/phone';
 
-import type { CompanyInput } from './schemas';
+import { adminCopy } from './copy';
+import type { AllowanceInput, CompanyInput } from './schemas';
+
+const allowanceCopy = adminCopy.company.allowance;
+
+const limitText = (limit: number | null) =>
+  limit === null ? allowanceCopy.noLimit : String(limit);
+
+/** The allowance as the company page lists it, with this month's use. */
+export function allowanceRows(allowance: AnnouncementAllowanceView) {
+  return [
+    { label: allowanceCopy.posts, value: limitText(allowance.postsPerMonth) },
+    { label: allowanceCopy.people, value: limitText(allowance.peoplePerPost) },
+    {
+      label: allowanceCopy.used(formatMonth(allowance.month)),
+      value: String(allowance.usedThisMonth),
+    },
+  ];
+}
+
+export function toAllowanceForm(
+  allowance: AnnouncementAllowanceView,
+): AllowanceInput {
+  return {
+    postsPerMonth: allowance.postsPerMonth?.toString() ?? '',
+    peoplePerPost: allowance.peoplePerPost?.toString() ?? '',
+  };
+}
+
+/** Blank is no limit. */
+export function toAllowanceBody(values: AllowanceInput): AnnouncementAllowance {
+  const limitOf = (value: string) =>
+    value.trim() === '' ? null : Number(value);
+  return {
+    postsPerMonth: limitOf(values.postsPerMonth),
+    peoplePerPost: limitOf(values.peoplePerPost),
+  };
+}
 
 export const EMPTY_COMPANY: CompanyInput = {
   name: '',

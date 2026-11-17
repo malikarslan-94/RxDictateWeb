@@ -64,6 +64,12 @@ export function formatWeekdayDate(date: Date): string {
   return `${WEEKDAY_NAMES[date.getDay()].slice(0, 3)}, ${formatPrintDate(date)}`;
 }
 
+/** "November 2026", from the API's `YYYY-MM`. */
+export function formatMonth(month: string): string {
+  const [year, index] = month.split('-').map(Number);
+  return `${MONTH_NAMES[index - 1]} ${year}`;
+}
+
 /** "26 Sep". */
 export function formatShortDate(date: Date): string {
   return `${date.getDate()} ${MONTH_NAMES[date.getMonth()].slice(0, 3)}`;

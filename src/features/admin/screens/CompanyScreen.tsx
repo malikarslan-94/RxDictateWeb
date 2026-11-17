@@ -1,6 +1,8 @@
 import { PageHeader, StateMessage } from '@/components';
 import { Banner, Button, Card, Icon, StatusChip } from '@/ui';
 
+import { AllowanceCard } from '../components/AllowanceCard';
+import { AllowanceDialog } from '../components/AllowanceDialog';
 import { CompanyFormDialog } from '../components/CompanyFormDialog';
 import { SuspendCompanyDialog } from '../components/SuspendCompanyDialog';
 import { adminCopy } from '../copy';
@@ -8,7 +10,7 @@ import { useCompanyPage } from '../hooks/useCompanyPage';
 
 const copy = adminCopy.company;
 
-/** One company: its details, and suspending or reactivating it. */
+/** One company: its details, its announcement allowance, and suspending or reactivating it. */
 export function CompanyScreen() {
   const page = useCompanyPage();
   const company = page.company;
@@ -50,6 +52,7 @@ export function CompanyScreen() {
               ))}
             </dl>
           </Card>
+          <AllowanceCard page={page} />
           <div className="flex flex-wrap justify-end gap-3">
             {page.canSeeSubmissions ? (
               <Button
@@ -90,6 +93,9 @@ export function CompanyScreen() {
       )}
       {company && page.dialog === 'edit' ? (
         <CompanyFormDialog company={company} onClose={page.closeDialog} />
+      ) : null}
+      {company && page.dialog === 'allowance' ? (
+        <AllowanceDialog company={company} onClose={page.closeDialog} />
       ) : null}
       {company && page.dialog === 'suspend' ? (
         <SuspendCompanyDialog

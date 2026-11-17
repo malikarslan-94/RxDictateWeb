@@ -13,7 +13,8 @@ export function useSignOut() {
   return {
     signOut: async (options: SignOutOptions) => {
       setIsSigningOut(true);
-      // By the time this settles the router has moved to Sign in.
+      // From a signed-in area the router moves to Sign in by the time this
+      // settles. A page already in the sign-in area moves itself.
       await dispatch(signOut(options));
     },
     isSigningOut,

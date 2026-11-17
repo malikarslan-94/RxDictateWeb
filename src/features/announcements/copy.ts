@@ -91,6 +91,11 @@ export const announcementsCopy = {
     allStatuses: 'All',
     kind: 'Kind',
     allKinds: 'All kinds',
+    sender: 'From',
+    allSenders: 'Anyone',
+    ownSender: 'RxDictate',
+    view: 'Show',
+    views: { announcements: 'Announcements', reach: 'Who it reached' },
     empty: 'No announcements yet.',
     columns: {
       title: 'Title',
@@ -133,6 +138,11 @@ export const announcementsCopy = {
     productNone:
       'This company has no active medicines in the catalog yet. A medicine it hasn’t claimed can’t be promoted.',
     productNoMatch: 'None of its medicines match.',
+    ownProductSearch: 'Search your products',
+    ownProductNone:
+      'You have no live products yet. Add or claim one under Products first.',
+    ownProductNoMatch: 'None of your products match.',
+    productEarlier: 'The medicine chosen before',
     changeProduct: 'Change',
     productRequired: 'Choose the medicine',
     event: 'When and where',
@@ -144,6 +154,9 @@ export const announcementsCopy = {
     placeOrOnline: 'Give a place, an online link, or both',
     endsAfter: 'It has to end after it starts',
     display: 'Where and when it shows',
+    wishedDates: 'When you’d like it shown',
+    wishedDatesHint:
+      'RxDictate decides where it shows and confirms the dates when publishing.',
     showFrom: 'Show from',
     showUntil: 'Show until',
     untilAfter: 'The last day has to be on or after the first',
@@ -163,8 +176,8 @@ export const announcementsCopy = {
     citiesHint: 'Separate cities with commas.',
     pickedOut: (count: number) =>
       count === 1
-        ? 'Also limited to 1 chosen clinic or person.'
-        : `Also limited to ${count} chosen clinics or people.`,
+        ? 'Also limited to 1 chosen clinic.'
+        : `Also limited to ${count} chosen clinics.`,
     reach: (count: number) =>
       count === 1 ? 'Reaches 1 person now' : `Reaches ${count} people now`,
     counting: 'Counting…',
@@ -177,12 +190,96 @@ export const announcementsCopy = {
     withdraw: 'Take down',
     withdrawnNote: (date: string) =>
       `Taken down on ${date}. It can’t be shown again; start a new one instead.`,
+    sentBy: (company: string) =>
+      `${company} sent this for review. Check it, then publish it here.`,
+    seeReview: 'See the review',
     titleRequired: 'Enter a title',
     bodyRequired: 'Enter the text',
     linkInvalid: 'Enter a link that starts with https://',
     dateRequired: 'Choose a date',
     timeRequired: 'Choose a time',
     numberInvalid: 'Enter a whole number',
+  },
+  people: {
+    label: 'Chosen doctors (optional)',
+    hint: 'Only these doctors see it, if you choose any. The lists above still apply.',
+    search: 'Search by name or phone',
+    noMatch: 'Nobody matches.',
+    gone: 'Someone no longer in any clinic',
+    remove: (name: string) => `Remove ${name}`,
+    full: 'That’s as many people as one announcement can name.',
+  },
+  reach: {
+    title: 'Who it reached',
+    note: 'Person by person. Only RxDictate sees this, never the company.',
+    empty: 'Nobody has been shown it yet.',
+    columns: {
+      person: 'Person',
+      phone: 'Phone',
+      announcements: 'Announcements',
+      shows: 'Shows',
+      clicks: 'Clicks',
+      dismissed: 'Dismissed',
+      lastShown: 'Last shown',
+    },
+  },
+  /** One person's record of each, when the list is filtered by them. */
+  person: {
+    filter: 'Doctor',
+    choose: 'Choose a doctor',
+    chooseTitle: 'Show one doctor’s announcements',
+    chooseHint:
+      'What they’re in the audience of now, and anything they’ve been shown.',
+    showing: (name: string) => `Showing ${name}’s announcements.`,
+    showAll: 'Show all',
+    cancel: 'Cancel',
+    seen: (times: number, date: string) =>
+      times === 1 ? `Once, ${date}` : `${times} times, last ${date}`,
+    notYet: 'Not yet',
+    notNow: 'No longer for them',
+    dismissed: 'Dismissed',
+    reminded: 'Reminder set',
+    registered: 'Registered',
+    columns: { seen: 'Seen', clicks: 'Clicks', actions: 'Did' },
+  },
+  /** A company's own, sent for review. */
+  company: {
+    reviewNote:
+      'RxDictate reviews this before anyone sees it, then chooses where it shows and publishes it.',
+    send: 'Send for review',
+  },
+  /** A company's announcement, as a reviewer reads it. */
+  request: {
+    title: 'What it asks for',
+    unreadable:
+      'This submission can’t be read. Ask the company to send it again.',
+    dates: 'Would like it shown',
+    audience: 'For',
+    everyone: 'Everyone in a clinic',
+    medicine: 'Medicine',
+    // TODO(backend): the submission doesn't name the medicine or carry the
+    // image's link yet; docs/backend-requests/web-client.md §23.
+    medicineLater: 'One of the company’s own. Its name shows on the draft.',
+    image: 'Image',
+    imageLater: 'Attached. It shows on the draft.',
+    link: 'Link',
+    allowance: 'Allowance',
+    noLimit: 'No limit set',
+    allowanceLine: (parts: {
+      posts: number | null;
+      people: number | null;
+      used: number;
+      month: string;
+    }) =>
+      [
+        parts.posts === null
+          ? 'Any number of posts a month'
+          : `${parts.posts} posts a month`,
+        parts.people === null
+          ? 'any number of people each'
+          : `up to ${parts.people} people each`,
+        `${parts.used} used in ${parts.month}`,
+      ].join(', '),
   },
   withdrawDialog: {
     title: (title: string) => `Take down ${title}?`,

@@ -1,17 +1,26 @@
 import { z } from 'zod';
 
 import {
+  announcementRegistrationViewSchema,
+  companyAnnouncementViewSchema,
   companyProductViewSchema,
+  companyViewSchema,
   csvCheckViewSchema,
   csvSendViewSchema,
   submissionDetailViewSchema,
+  submissionViewSchema,
 } from '@/contract';
 import type {
+  AnnouncementRegistrationView,
+  CompanyAnnouncementView,
   CompanyProductView,
+  CompanyView,
+  CreateCompanyAnnouncementBody,
   CreateProductBody,
   CsvCheckView,
   CsvSendView,
   SubmissionDetailView,
+  SubmissionView,
   UpdateProductBody,
 } from '@/contract';
 import { ApiTag, baseApi } from '@/lib/api';
@@ -20,10 +29,27 @@ import { companyCopy } from './copy';
 
 export type ProductSearch = { q: string; page: number; limit: number };
 export type ProductPage = { items: CompanyProductView[]; total: number };
+export type PageSearch = { page: number; limit: number };
+export type OwnAnnouncementPage = {
+  items: CompanyAnnouncementView[];
+  total: number;
+};
+export type OwnRegistrationSearch = PageSearch & { id: string };
+export type OwnRegistrationPage = {
+  items: AnnouncementRegistrationView[];
+  total: number;
+};
 
 const pageMetaSchema = z.object({ total: z.number().int() });
 const SENT = [ApiTag.CompanyProduct, ApiTag.Submission];
 const sent = companyCopy.toast.sent;
+const totalOf = (
+  meta: { envelope?: unknown } | undefined,
+  fallback: number,
+) => {
+  const page = pageMetaSchema.safeParse(meta?.envelope);
+  return page.success ? page.data.total : fallback;
+};
 
 /**
  * A company's own area. Every change is a submission: nothing here changes
@@ -101,6 +127,60 @@ export const companyApi = baseApi.injectEndpoints({
       rawResponseSchema: csvSendViewSchema,
       invalidatesTags: SENT,
     }),
+    /** Its own profile, with its announcement allowance and this month's use. */
+    getOwnCompany: build.query<CompanyView, void>({
+      query: () => '/company',
+      rawResponseSchema: companyViewSchema,
+      providesTags: [ApiTag.Company, ApiTag.Announcement],
+    }),
+    /** Every announcement it sponsors, whoever wrote it: totals only. */
+    listOwnAnnouncements: build.query<OwnAnnouncementPage, PageSearch>({
+      query: (params) => ({ url: '/company/announcements', params }),
+      rawResponseSchema: z.array(companyAnnouncementViewSchema),
+      transformResponse: (items: CompanyAnnouncementView[], meta) => ({
+        items,
+        total: totalOf(meta, items.length),
+      }),
+      providesTags: [ApiTag.Announcement],
+    }),
+    /** A new announcement of its own, sent for review. */
+    sendAnnouncement: build.mutation<
+      SubmissionView,
+      CreateCompanyAnnouncementBody
+    >({
+      extraOptions: { success: sent },
+      query: (body) => ({
+        url: '/company/announcements',
+        method: 'POST',
+        body,
+      }),
+      rawResponseSchema: submissionViewSchema,
+      invalidatesTags: [ApiTag.Submission, ApiTag.Announcement],
+    }),
+    /** Who registered for one of its own seminars or events. */
+    listOwnRegistrations: build.query<
+      OwnRegistrationPage,
+      OwnRegistrationSearch
+    >({
+      query: ({ id, ...params }) => ({
+        url: `/company/announcements/${id}/registrations`,
+        params,
+      }),
+      rawResponseSchema: z.array(announcementRegistrationViewSchema),
+      transformResponse: (items: AnnouncementRegistrationView[], meta) => ({
+        items,
+        total: totalOf(meta, items.length),
+      }),
+      providesTags: [ApiTag.Announcement],
+    }),
+    /** The server's own CSV of them, saved to the computer as it comes. */
+    downloadOwnRegistrations: build.mutation<string, string>({
+      query: (id) => ({
+        url: `/company/announcements/${id}/registrations.csv`,
+        responseHandler: 'text',
+      }),
+      rawResponseSchema: z.string(),
+    }),
   }),
 });
 
@@ -112,4 +192,9 @@ export const {
   useClaimProductMutation,
   useCheckCsvMutation,
   useSendCsvMutation,
+  useGetOwnCompanyQuery,
+  useListOwnAnnouncementsQuery,
+  useSendAnnouncementMutation,
+  useListOwnRegistrationsQuery,
+  useDownloadOwnRegistrationsMutation,
 } = companyApi;

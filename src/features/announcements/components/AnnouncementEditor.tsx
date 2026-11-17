@@ -1,4 +1,4 @@
-import { Banner, Button, FloatingActions } from '@/ui';
+import { Banner, Button, FloatingActions, TextLink } from '@/ui';
 
 import { ANNOUNCEMENT_FORM_ID } from '../constants';
 import { announcementsCopy } from '../copy';
@@ -9,6 +9,8 @@ import { EditorAudienceSection } from './EditorAudienceSection';
 import { EditorContentSection } from './EditorContentSection';
 import { EditorDisplaySection } from './EditorDisplaySection';
 import { EditorEventSection } from './EditorEventSection';
+import { PeopleField } from './PeopleField';
+import { ReachCard } from './ReachCard';
 import { RegistrationsCard } from './RegistrationsCard';
 import { StatsCard } from './StatsCard';
 
@@ -42,10 +44,24 @@ export function AnnouncementEditor({ page }: AnnouncementEditorProps) {
           {page.withdrawnNote ? (
             <Banner tone="warning">{page.withdrawnNote}</Banner>
           ) : null}
+          {page.sentByNote ? (
+            <Banner
+              tone="info"
+              action={
+                page.openReview ? (
+                  <TextLink label={copy.seeReview} onClick={page.openReview} />
+                ) : undefined
+              }
+            >
+              {page.sentByNote}
+            </Banner>
+          ) : null}
           <fieldset disabled={page.isReadOnly} className="flex flex-col gap-6">
             <EditorContentSection form={form} />
             {form.isDated ? <EditorEventSection form={form} /> : null}
-            <EditorAudienceSection form={form} />
+            <EditorAudienceSection form={form}>
+              <PeopleField people={form.people} />
+            </EditorAudienceSection>
             <EditorDisplaySection form={form} />
           </fieldset>
           {form.failure ? <Banner tone="danger">{form.failure}</Banner> : null}
@@ -91,6 +107,7 @@ export function AnnouncementEditor({ page }: AnnouncementEditorProps) {
       {view && page.showsRegistrations ? (
         <RegistrationsCard announcementId={view.id} title={view.title} />
       ) : null}
+      {view && page.showsReach ? <ReachCard announcementId={view.id} /> : null}
     </div>
   );
 }

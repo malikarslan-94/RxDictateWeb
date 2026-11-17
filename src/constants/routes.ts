@@ -38,6 +38,10 @@ export const Routes = {
   companyUpload: '/company/upload',
   companySubmissions: '/company/submissions',
   companySubmission: '/company/submissions/:id',
+  /** An announcement RxDictate sent back, corrected and sent again. */
+  companyAnnouncementCorrect: '/company/submissions/:id/announcement',
+  companyAnnouncements: '/company/announcements',
+  companyAnnouncementNew: '/company/announcements/new',
   companyTeam: '/company/team',
 
   // Doctor
@@ -154,9 +158,22 @@ export function companySubmissionPath(submissionId: string) {
   return Routes.companySubmission.replace(':id', submissionId);
 }
 
+/** One of a company's own announcements, being corrected after review. */
+export function companyAnnouncementCorrectPath(submissionId: string) {
+  return Routes.companyAnnouncementCorrect.replace(':id', submissionId);
+}
+
 /** One announcement in the console. */
 export function announcementPath(announcementId: string) {
   return Routes.platformAnnouncement.replace(':id', announcementId);
+}
+
+/** What a link into the console's announcements may narrow it to. */
+export const AnnouncementsParam = { sponsor: 'from' } as const;
+
+/** The console's announcements, from one company. */
+export function sponsorAnnouncementsPath(sponsorId: string) {
+  return `${Routes.platformAnnouncements}?${AnnouncementsParam.sponsor}=${sponsorId}`;
 }
 
 export function platformCompanyPath(companyId: string) {

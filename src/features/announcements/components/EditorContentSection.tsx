@@ -7,14 +7,14 @@ import {
 import { Card } from '@/ui';
 
 import { announcementsCopy } from '../copy';
-import type { AnnouncementFormState } from '../hooks/useAnnouncementForm';
+import type { EditorForm } from '../types';
 import { ImageField } from './ImageField';
 import { ProductField } from './ProductField';
 
 const copy = announcementsCopy.editor;
 const BODY_ROWS = 5;
 
-export type EditorContentSectionProps = { form: AnnouncementFormState };
+export type EditorContentSectionProps = { form: EditorForm };
 
 /** What it says: its kind, words, image, link, button and sponsor. */
 export function EditorContentSection({ form }: EditorContentSectionProps) {
@@ -49,13 +49,15 @@ export function EditorContentSection({ form }: EditorContentSectionProps) {
           options={form.ctaOptions}
         />
       </div>
-      <FormSelect
-        control={form.control}
-        name="sponsorId"
-        label={copy.sponsor}
-        options={form.sponsorOptions}
-        placeholder={form.sponsorPlaceholder}
-      />
+      {form.sponsorOptions ? (
+        <FormSelect
+          control={form.control}
+          name="sponsorId"
+          label={copy.sponsor}
+          options={form.sponsorOptions}
+          placeholder={form.sponsorPlaceholder}
+        />
+      ) : null}
       {form.isProduct ? <ProductField product={form.product} /> : null}
     </Card>
   );

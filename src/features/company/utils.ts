@@ -1,11 +1,51 @@
 import type {
+  AnnouncementAllowanceView,
+  CompanyAnnouncementView,
   CompanyProductView,
   DrugView,
   UpdateProductBody,
 } from '@/contract';
-import { medicineFormSchema } from '@/contract';
+import { DATED_KINDS, medicineFormSchema } from '@/contract';
+import {
+  announcementsCopy,
+  statusMark,
+  windowOf,
+} from '@/features/announcements';
+import { formatMonth } from '@/utils/date';
 
+import { companyCopy } from './copy';
 import type { ProductInput, ProductValues } from './schemas';
+import type { OwnAnnouncementRow } from './types';
+
+/** "You can publish 4 a month, each to up to 300 people, 1 published in November 2026." */
+export function allowanceText(allowance: AnnouncementAllowanceView): string {
+  if (allowance.postsPerMonth === null && allowance.peoplePerPost === null) {
+    return companyCopy.announcements.noLimit;
+  }
+  return companyCopy.announcements.allowance({
+    posts: allowance.postsPerMonth,
+    people: allowance.peoplePerPost,
+    used: allowance.usedThisMonth,
+    month: formatMonth(allowance.month),
+  });
+}
+
+export function toOwnAnnouncementRow(
+  view: CompanyAnnouncementView,
+): OwnAnnouncementRow {
+  return {
+    id: view.id,
+    title: view.title,
+    kind: announcementsCopy.kinds[view.kind],
+    dates: windowOf(view),
+    status: statusMark(view),
+    shows: view.stats.shows,
+    clicks: view.stats.clicks,
+    registrations: String(view.stats.registrations),
+    submissionId: view.submissionId,
+    isDated: DATED_KINDS.includes(view.kind),
+  };
+}
 
 /** The fields a change may touch, in the order a form shows them. */
 const CHANGEABLE = [

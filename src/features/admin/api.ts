@@ -41,7 +41,8 @@ export const adminApi = baseApi.injectEndpoints({
     getCompany: build.query<CompanyView, string>({
       query: (id) => `/companies/${id}`,
       rawResponseSchema: companyViewSchema,
-      providesTags: [ApiTag.Company],
+      // A publish changes this month's use of its announcement allowance.
+      providesTags: [ApiTag.Company, ApiTag.Announcement],
     }),
     /** The company and its first admin, who is texted. */
     createCompany: build.mutation<CompanyView, CreateCompanyBody>({

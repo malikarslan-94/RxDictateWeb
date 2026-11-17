@@ -28,7 +28,7 @@ export function PatientsScreen() {
   const page = usePatientsPage();
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-full">
       <div className="flex min-w-0 flex-1 flex-col gap-6 px-8 py-8">
         <PageHeader
           icon="users"

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 import { Action } from '@/constants/roles';
-import { Routes } from '@/constants/routes';
+import { Routes, reviewPath } from '@/constants/routes';
 import { DATED_KINDS } from '@/contract';
 import { useCan } from '@/hooks/useCan';
 import { messageFor, toApiError } from '@/lib/api';
@@ -32,11 +32,14 @@ export function useAnnouncementPage() {
   const canEdit = useCan(Action['announcement.create']);
   const canPublish = useCan(Action['announcement.publish']);
   const canSeeRegistrations = useCan(Action['announcement.registrations.read']);
+  const canSeePeople = useCan(Action['announcement.people.read']);
+  const canReview = useCan(Action['submission.review']);
   const [publish, publishing] = usePublishAnnouncementMutation();
   const [withdraw, withdrawing] = useWithdrawAnnouncementMutation();
   const [isAskingWithdraw, setIsAskingWithdraw] = useState(false);
   const status = view?.status;
   const mark = view ? statusMark(view) : null;
+  const submissionId = view?.submissionId ?? null;
 
   return {
     isNew,
@@ -64,8 +67,19 @@ export function useAnnouncementPage() {
       const result = await withdraw(view.id);
       if (!('error' in result)) setIsAskingWithdraw(false);
     },
+    /** A company's own, sent for review: say so, and link back to the review. */
+    sentByNote:
+      submissionId && view?.sponsor
+        ? copy.editor.sentBy(view.sponsor.name)
+        : null,
+    openReview:
+      submissionId && canReview
+        ? () => navigate(reviewPath(submissionId))
+        : null,
     /** Totals, once it has been out. */
     showsStats: !!view && status !== AnnouncementStatus.draft,
+    /** Who it reached, person by person, once it has been out. */
+    showsReach: !!view && canSeePeople && status !== AnnouncementStatus.draft,
     showsRegistrations:
       !!view &&
       canSeeRegistrations &&

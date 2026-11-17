@@ -334,7 +334,14 @@ added", "prescription approved"), which stay as they are.
   - for an event: the date, the place or an online link;
   - the window when it shows;
   - who it's from: the platform, or a company as sponsor;
-  - an audience (section 6), placements, and a frequency cap.
+  - an audience (section 6), placements, and a frequency cap. The console can
+    choose doctors by name as well as by rule.
+- **A company may send one for review** (section 7): what it says, and the
+  dates and audience it would like, by rule only, never naming clinics or
+  people. Approving makes a draft; RxDictate sets the slots and audience and
+  publishes it.
+- **Each company has an allowance** RxDictate sets: posts a month, and people
+  each one may reach. Publishing past it is refused. No limit until set.
 - **Placements** are named slots in the contract, for example `today.banner`,
   `sidebar.card` and `inbox.updates`.
   - A screen that offers a slot renders one component for it.
@@ -355,8 +362,12 @@ added", "prescription approved"), which stay as they are.
 - **Settings:** `announcements.sponsored` lets a doctor turn off sponsored
   items; the platform's own events stay. A clinic may turn them off for its
   doctors.
-- **Measurement:** shows, clicks and dismissals per announcement, as totals
-  only. A sponsor never sees individual doctors, except those who registered.
+- **Measurement:** shows, clicks and dismissals per announcement. A sponsor
+  sees totals only, and never individual doctors, except those who registered.
+  RxDictate's console may see, per doctor, what each was shown, clicked and
+  dismissed, behind its own permission (`announcement.people.read`), to
+  answer "which doctors did this company reach" and "what has this doctor
+  been shown".
 - **Delivery:**
   - a realtime topic `announcements` refreshes the slots;
   - reminders need scheduled jobs; a jobs collection swept by the server's
@@ -378,6 +389,9 @@ added", "prescription approved"), which stay as they are.
    built and every SMS costs money.
 4. **Review queue and company portal.**
 5. **Announcements:** content, audience, placements, reminders, measurement.
+6. **Announcements from companies:** doctors chosen by name, a company's
+   announcement through review, allowances, and who saw what in the console
+   (web-client request §22).
 
 ## Decisions
 
@@ -397,8 +411,12 @@ added", "prescription approved"), which stay as they are.
   suggestions, the consult or the printout. The product is the sponsor's own:
   one it added or claimed (15 Nov 2026).
 - Only RxDictate's team writes and publishes announcements in phase 5,
-  including sponsored ones it sets up for a company. Company authoring,
-  through the review queue, comes later.
+  including sponsored ones it sets up for a company.
+- Phase 6 (15 Nov 2026): a company sends its announcement through the review
+  queue, with its wishes; approving makes a draft and RxDictate publishes it.
+  RxDictate sets each company's allowance by hand until plans exist. The
+  console may choose doctors by name and see which doctors were shown what; a
+  company never sees either.
 
 **Still open:**
 

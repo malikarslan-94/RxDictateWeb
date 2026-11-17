@@ -29,7 +29,7 @@ export function ConsultScreen() {
   const { patient, rx, dictation } = ws;
 
   return (
-    <div className="flex h-screen">
+    <div className="flex h-full">
       <WorkspaceQueue queue={ws.queue} />
 
       <main className="flex min-w-0 flex-1 flex-col">

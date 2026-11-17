@@ -13,6 +13,7 @@ export const submissionsCopy = {
     'drug.discontinue': 'Discontinue',
     'drug.claim': 'Claim',
     'drug.propose': 'Clinic’s proposal',
+    'announcement.create': 'Announcement',
   },
   statuses: {
     pending: 'Waiting',
@@ -47,6 +48,7 @@ export const submissionsCopy = {
     next: 'Next',
   },
   untitled: 'A product',
+  untitledAnnouncement: 'An announcement',
   claimTitle: (registrationNo: string) => `Registration no. ${registrationNo}`,
   detail: {
     back: 'Back to the list',
@@ -84,6 +86,8 @@ export const submissionsCopy = {
   },
   actions: {
     approve: 'Approve',
+    approveDraft: 'Approve as a draft',
+    openDraft: 'Open the draft',
     publish: 'Publish to the catalog',
     merge: 'Merge into this',
     rejectAsDuplicate: 'Reject as a duplicate',

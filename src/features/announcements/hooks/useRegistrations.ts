@@ -1,8 +1,6 @@
 import { useState } from 'react';
 
 import { saveFile } from '@/lib/files';
-import { formatE164 } from '@/utils/phone';
-import { formatPrintDate } from '@/utils/date';
 import { fileSafeName } from '@/utils/text';
 
 import {
@@ -11,11 +9,13 @@ import {
 } from '../api';
 import { CSV_CONTENT_TYPE, REGISTRATIONS_PAGE_SIZE } from '../constants';
 import { announcementsCopy } from '../copy';
+import type { RegistrationList } from '../types';
+import { toRegistrationLine } from '../utils';
 
 const copy = announcementsCopy;
 
 /** Who registered for a seminar or an event, and their list as a CSV. */
-export function useRegistrations(id: string, title: string) {
+export function useRegistrations(id: string, title: string): RegistrationList {
   const [page, setPage] = useState(1);
   const list = useListRegistrationsQuery({
     id,
@@ -27,13 +27,7 @@ export function useRegistrations(id: string, title: string) {
   const start = (page - 1) * REGISTRATIONS_PAGE_SIZE;
 
   return {
-    rows: (list.data?.items ?? []).map((item) => ({
-      id: item.id,
-      name: item.name,
-      phone: formatE164(item.phone),
-      clinic: item.clinic.name,
-      at: formatPrintDate(item.registeredAt),
-    })),
+    rows: (list.data?.items ?? []).map(toRegistrationLine),
     isEmpty: !list.isLoading && total === 0,
     showing:
       total > 0

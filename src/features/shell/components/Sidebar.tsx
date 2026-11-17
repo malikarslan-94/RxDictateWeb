@@ -56,7 +56,12 @@ export function Sidebar({ shell }: { shell: Shell }) {
         />
       ) : null}
 
-      <nav aria-label={shellCopy.nav.label} className="flex flex-col gap-4">
+      {/* Scrolls by itself when the window is too short for the whole menu. The
+          margin leaves room for focus rings and the rail's badges. */}
+      <nav
+        aria-label={shellCopy.nav.label}
+        className="relative -m-1 flex min-h-0 flex-col gap-4 overflow-y-auto p-1"
+      >
         <ul className="flex flex-col gap-1">
           {shell.nav.map((entry) => (
             <NavItem

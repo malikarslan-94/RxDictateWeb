@@ -105,9 +105,53 @@ export const companyCopy = {
     resubmit: 'Correct and send again',
     sendAgain: 'Send again',
   },
+  announcements: {
+    title: 'Announcements',
+    meta: 'Seminars, events, news and your products, shown to doctors once RxDictate approves and publishes them.',
+    add: 'New announcement',
+    empty:
+      'Nothing yet. Send one for review, and it appears here once RxDictate approves it.',
+    noLimit: 'RxDictate hasn’t set a limit on your announcements.',
+    allowance: (parts: {
+      posts: number | null;
+      people: number | null;
+      used: number;
+      month: string;
+    }) =>
+      [
+        parts.posts === null
+          ? 'You can publish any number a month'
+          : `You can publish ${parts.posts} a month`,
+        parts.people === null
+          ? 'each to any number of doctors'
+          : `each to up to ${parts.people} people`,
+        `${parts.used} published in ${parts.month}.`,
+      ].join(', '),
+    columns: {
+      title: 'Title',
+      kind: 'Kind',
+      dates: 'Dates',
+      status: 'Status',
+      shows: 'Shows',
+      clicks: 'Clicks',
+      registrations: 'Registered',
+    },
+    registrations: 'Registrations',
+    registrationsTitle: (title: string) => `Registered for ${title}`,
+    download: 'Download CSV',
+    close: 'Close',
+    showing: (from: number, to: number, total: number) =>
+      `Showing ${from}–${to} of ${total}`,
+  },
+  send: {
+    newTitle: 'New announcement',
+    correctTitle: 'Correct and send again',
+    meta: 'RxDictate reviews it before any doctor sees it.',
+    back: 'Back',
+  },
   team: {
     title: 'Team',
-    meta: 'Admins add the team; editors send products.',
+    meta: 'Admins add the team; editors send products and announcements.',
   },
   suspended: {
     title: 'This company is suspended',

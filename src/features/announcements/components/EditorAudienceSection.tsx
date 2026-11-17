@@ -1,15 +1,24 @@
+import type { ReactNode } from 'react';
+
 import { FormChoiceChips, FormInput } from '@/components';
 import { Card } from '@/ui';
 
 import { announcementsCopy } from '../copy';
-import type { AnnouncementFormState } from '../hooks/useAnnouncementForm';
+import type { EditorForm } from '../types';
 
 const copy = announcementsCopy.editor;
 
-export type EditorAudienceSectionProps = { form: AnnouncementFormState };
+export type EditorAudienceSectionProps = {
+  form: EditorForm;
+  /** Under the rules: the console's doctors chosen by name. */
+  children?: ReactNode;
+};
 
 /** Who sees it, and how many people that is now. */
-export function EditorAudienceSection({ form }: EditorAudienceSectionProps) {
+export function EditorAudienceSection({
+  form,
+  children,
+}: EditorAudienceSectionProps) {
   return (
     <Card className="flex flex-col gap-4">
       <div className="flex items-start justify-between gap-4">
@@ -50,6 +59,7 @@ export function EditorAudienceSection({ form }: EditorAudienceSectionProps) {
         label={copy.cities}
         hint={copy.citiesHint}
       />
+      {children}
       {form.pickedOutNote ? (
         <p className="text-meta text-ink-secondary">{form.pickedOutNote}</p>
       ) : null}

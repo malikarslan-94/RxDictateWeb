@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
 import { skipToken } from '@reduxjs/toolkit/query';
 
 import { Action, OrganisationStatus } from '@/constants/roles';
+import { announcementPath } from '@/constants/routes';
 import { useCan } from '@/hooks/useCan';
 import { messageFor, toApiError } from '@/lib/api';
 import { formatPrintDate } from '@/utils/date';
@@ -30,6 +32,7 @@ export type NoteRequest = { mode: NoteMode; duplicateOfId?: string };
  * sends it again. The server refuses anything out of turn.
  */
 export function useSubmission(id: string | undefined) {
+  const navigate = useNavigate();
   const detail = useGetSubmissionQuery(id ?? skipToken);
   const canReview = useCan(Action['submission.review']);
   const [approve, approving] = useApproveSubmissionMutation();
@@ -47,8 +50,10 @@ export function useSubmission(id: string | undefined) {
   const isSenderSuspended =
     view?.organisation.status === OrganisationStatus.suspended;
   const isProposal = view?.type === SubmissionType['drug.propose'];
+  const isAnnouncement = view?.type === SubmissionType['announcement.create'];
   const mayDecide =
     canReview && status === SubmissionStatus.pending && !isSenderSuspended;
+  const draftId = canReview ? (view?.resultAnnouncementId ?? null) : null;
 
   return {
     view,
@@ -66,7 +71,11 @@ export function useSubmission(id: string | undefined) {
       : '',
     reviewerNote: view?.note ?? null,
     isDiscontinue: view?.type === SubmissionType['drug.discontinue'],
-    compare: view ? compareRows(view, current) : [],
+    /** A company's announcement: shown as it would look, not field by field. */
+    isAnnouncement,
+    /** The sending company's announcement allowance, for an announcement. */
+    allowance: data?.allowance ?? null,
+    compare: view && !isAnnouncement ? compareRows(view, current) : [],
     /** The live row it's about, for a sender correcting a change. */
     current,
     hasCurrent: current !== null,
@@ -80,13 +89,26 @@ export function useSubmission(id: string | undefined) {
     // A reviewer
     mayDecide,
     isProposal,
-    /** A proposal publishes or merges; anything else just approves. */
-    approve: () =>
-      view &&
-      approve({
+    approveLabel: isProposal
+      ? copy.actions.publish
+      : isAnnouncement
+        ? copy.actions.approveDraft
+        : copy.actions.approve,
+    /**
+     * A proposal publishes or merges; anything else just approves. An
+     * announcement becomes a draft, which opens to be checked and published.
+     */
+    approve: async () => {
+      if (!view) return;
+      const result = await approve({
         id: view.id,
         body: isProposal ? { decision: 'publish' } : {},
-      }),
+      });
+      const draft = result.data?.resultAnnouncementId;
+      if (isAnnouncement && draft) navigate(announcementPath(draft));
+    },
+    /** The draft an approved announcement became, for a reviewer. */
+    openDraft: draftId ? () => navigate(announcementPath(draftId)) : null,
     mergeInto: (drugId: string) =>
       view &&
       approve({ id: view.id, body: { decision: 'merge', intoDrugId: drugId } }),

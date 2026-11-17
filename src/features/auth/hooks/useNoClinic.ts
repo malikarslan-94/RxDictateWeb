@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { useLocation } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 
+import { Routes } from '@/constants/routes';
 import { messageFor, toApiError } from '@/lib/api';
 import { SignOutReason, membershipsUpdated, selectUser } from '@/lib/session';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -16,6 +17,7 @@ import { useSignOut } from './useSignOut';
  */
 export function useNoClinic() {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const state = useLocation().state as NoClinicState | null;
   const user = useAppSelector(selectUser);
   const [createPractice, { isLoading: isCreating }] =
@@ -37,6 +39,11 @@ export function useNoClinic() {
     isCreating,
     error,
     // Verified means signed in: end that session before another number.
-    backToSignIn: () => signOut({ reason: SignOutReason.User }),
+    // Signed out is still the sign-in area, so no guard moves the page;
+    // go to Sign in once the session is gone.
+    backToSignIn: async () => {
+      await signOut({ reason: SignOutReason.User });
+      navigate(Routes.signIn, { replace: true });
+    },
   };
 }

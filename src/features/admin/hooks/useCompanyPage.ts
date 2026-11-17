@@ -3,7 +3,11 @@ import { useNavigate, useParams } from 'react-router';
 import { skipToken } from '@reduxjs/toolkit/query';
 
 import { Action, OrganisationStatus } from '@/constants/roles';
-import { Routes, filteredQueuePath } from '@/constants/routes';
+import {
+  Routes,
+  filteredQueuePath,
+  sponsorAnnouncementsPath,
+} from '@/constants/routes';
 import { useCan } from '@/hooks/useCan';
 import { messageFor, toApiError } from '@/lib/api';
 import { formatPrintDate } from '@/utils/date';
@@ -15,13 +19,16 @@ import {
   useSuspendCompanyMutation,
 } from '../api';
 import { adminCopy } from '../copy';
-import { placeOf } from '../utils';
+import { allowanceRows, placeOf } from '../utils';
 
 const copy = adminCopy.company;
 
-type CompanyDialog = 'edit' | 'suspend';
+type CompanyDialog = 'edit' | 'suspend' | 'allowance';
 
-/** One company: its details, editing them, and suspending or reactivating it. */
+/**
+ * One company: its details, editing them, its announcement allowance, and
+ * suspending or reactivating it.
+ */
 export function useCompanyPage() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
@@ -29,6 +36,7 @@ export function useCompanyPage() {
   const canUpdate = useCan(Action['company.update']);
   const canSuspend = useCan(Action['company.suspend']);
   const canReview = useCan(Action['submission.review']);
+  const canSeeAnnouncements = useCan(Action['announcement.read']);
   const [suspend, suspending] = useSuspendCompanyMutation();
   const [reactivate, reactivating] = useReactivateCompanyMutation();
   const [dialog, setDialog] = useState<CompanyDialog | null>(null);
@@ -66,6 +74,12 @@ export function useCompanyPage() {
       navigate(
         filteredQueuePath(Routes.platformReview, { organisationId: view.id }),
       ),
+    allowance: view ? allowanceRows(view.announcementAllowance) : [],
+    openAllowance: () => setDialog('allowance'),
+    openAnnouncements:
+      view && canSeeAnnouncements
+        ? () => navigate(sponsorAnnouncementsPath(view.id))
+        : null,
     canUpdate,
     canSuspend,
     dialog,
@@ -82,3 +96,5 @@ export function useCompanyPage() {
     isReactivating: reactivating.isLoading,
   };
 }
+
+export type CompanyPage = ReturnType<typeof useCompanyPage>;

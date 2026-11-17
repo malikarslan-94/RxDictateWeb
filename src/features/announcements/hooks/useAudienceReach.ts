@@ -17,13 +17,15 @@ export function useAudienceReach(
   control: Control<AnnouncementForm, unknown, AnnouncementForm>,
   view: AnnouncementView | null,
 ) {
-  const [roles, specialties, provinces, cities] = useWatch({
+  const [roles, specialties, provinces, cities, userIds] = useWatch({
     control,
-    name: ['roles', 'specialties', 'provinces', 'cities'],
+    name: ['roles', 'specialties', 'provinces', 'cities', 'userIds'],
   });
   // A string, so a render that changes nothing doesn't restart the wait.
   const settled = useDebounce(
-    JSON.stringify(toAudience({ roles, specialties, provinces, cities }, view)),
+    JSON.stringify(
+      toAudience({ roles, specialties, provinces, cities, userIds }, view),
+    ),
     AUDIENCE_COUNT_DEBOUNCE_MS,
   );
   const audience = JSON.parse(settled) as AnnouncementAudience;

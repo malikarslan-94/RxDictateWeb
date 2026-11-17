@@ -12,7 +12,8 @@ export function OrgShell() {
   const shell = useOrgShell();
 
   return (
-    <div className="flex h-screen bg-bg">
+    // Only the page scrolls; the window never does, so the menu stays put.
+    <div className="relative flex h-screen overflow-hidden bg-bg">
       <aside className="flex h-screen w-sidebar shrink-0 flex-col gap-6 border-r border-border bg-surface px-4 py-6">
         <div className="flex items-center gap-3 px-2">
           <BrandMark />
@@ -25,7 +26,11 @@ export function OrgShell() {
             </p>
           </div>
         </div>
-        <nav aria-label={shellCopy.nav.label}>
+        {/* Scrolls by itself when the window is too short for the whole menu. */}
+        <nav
+          aria-label={shellCopy.nav.label}
+          className="relative -m-1 min-h-0 overflow-y-auto p-1"
+        >
           <ul className="flex flex-col gap-1">
             {shell.nav.map((entry) => (
               <NavItem key={entry.key} entry={entry} />

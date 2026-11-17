@@ -84,6 +84,12 @@ export const COMPANY_NAV: readonly OrgNavEntry[] = [
     action: Action['drug.submit'],
   },
   {
+    key: 'announcements',
+    icon: 'bell',
+    path: Routes.companyAnnouncements,
+    action: Action['announcement.submit'],
+  },
+  {
     key: 'submissions',
     icon: 'clipboard',
     path: Routes.companySubmissions,

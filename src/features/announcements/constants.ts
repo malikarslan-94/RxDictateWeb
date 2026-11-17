@@ -6,6 +6,7 @@ import {
   announcementStatusSchema,
   audienceRoleSchema,
 } from '@/contract';
+import type { ListAnnouncementsQuery } from '@/contract';
 import type { ChipTone } from '@/ui';
 
 export const AnnouncementKind = announcementKindSchema.enum;
@@ -19,9 +20,33 @@ export const AudienceRole = audienceRoleSchema.enum;
 export const PRODUCT_SEARCH_LIMIT = 20;
 export const PRODUCT_SEARCH_DEBOUNCE_MS = 250;
 
+/** The buttons an announcement without a date may have. */
+export const UNDATED_CTAS = [AnnouncementCta.learnMore, AnnouncementCta.none];
+
+/** Clinic members found by name or phone: from two letters, as the contract asks. */
+export const PEOPLE_SEARCH_MIN = 2;
+export const PEOPLE_SEARCH_LIMIT = 20;
+export const PEOPLE_SEARCH_DEBOUNCE_MS = 250;
+/** How many people one audience may name, as the contract allows. */
+export const MAX_CHOSEN_PEOPLE = 500;
+
+/** "Who it reached", a page at a time. */
+export const REACH_PAGE_SIZE = 20;
+
+/** The console's list: the announcements, or the people a sender's reached. */
+export const ListView = {
+  announcements: 'announcements',
+  reach: 'reach',
+} as const;
+export type ListView = (typeof ListView)[keyof typeof ListView];
+
 /** The console's status filter: every status, or one. */
 export const ALL_STATUSES = '';
 export const ALL_KINDS = '';
+/** The console's sender filter: everyone, RxDictate's own, or one company's id. */
+export const ALL_SENDERS = '';
+/** The list's `sponsorId` for RxDictate's own, as `listAnnouncementsQuerySchema` names it. */
+export const OWN_SENDER = 'none' satisfies ListAnnouncementsQuery['sponsorId'];
 
 export const ANNOUNCEMENTS_PAGE_SIZE = 20;
 export const REGISTRATIONS_PAGE_SIZE = 20;
@@ -31,6 +56,8 @@ export const AUDIENCE_COUNT_DEBOUNCE_MS = 600;
 
 /** Ties the editor's Save button to its form. */
 export const ANNOUNCEMENT_FORM_ID = 'announcement-form';
+/** Ties a company's Send button to its form. */
+export const COMPANY_ANNOUNCEMENT_FORM_ID = 'company-announcement-form';
 
 /** What each state looks like in the console's list. */
 export const STATUS_TONE: Record<

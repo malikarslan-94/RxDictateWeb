@@ -1,25 +1,32 @@
 import { z } from 'zod';
 
 import {
+  announcementPersonViewSchema,
   announcementProductViewSchema,
+  announcementReachRowSchema,
   announcementRegistrationViewSchema,
   announcementSlotViewSchema,
   announcementStateViewSchema,
   announcementStatsViewSchema,
   announcementViewSchema,
   audienceCountViewSchema,
+  companyProductViewSchema,
   uploadTicketSchema,
 } from '@/contract';
 import type {
   AnnouncementEventType,
+  AnnouncementPeopleQuery,
+  AnnouncementPersonView,
   AnnouncementPlacement,
   AnnouncementProductView,
+  AnnouncementReachRow,
   AnnouncementSlotView,
   AnnouncementStateView,
   AnnouncementStatsView,
   AnnouncementView,
   AudienceCountBody,
   AudienceCountView,
+  CompanyProductView,
   CreateAnnouncementBody,
   CreateAnnouncementImageBody,
   SearchAnnouncementProductsQuery,
@@ -33,6 +40,9 @@ import { announcementsCopy } from './copy';
 import type {
   AnnouncementPage,
   AnnouncementSearch,
+  OwnProductSearch,
+  ReachPage,
+  ReachSearch,
   RegistrationPage,
   RegistrationSearch,
 } from './types';
@@ -184,6 +194,36 @@ export const announcementsApi = baseApi.injectEndpoints({
       rawResponseSchema: z.array(announcementProductViewSchema),
       providesTags: [ApiTag.Medicine],
     }),
+    /**
+     * A company's own products, for its own announcement's medicine. The
+     * company's area lists the same; this feature can't import that one.
+     */
+    searchOwnProducts: build.query<CompanyProductView[], OwnProductSearch>({
+      query: ({ q, ...params }) => ({
+        url: '/company/products',
+        params: q ? { q, ...params } : params,
+      }),
+      rawResponseSchema: z.array(companyProductViewSchema),
+      providesTags: [ApiTag.CompanyProduct],
+    }),
+    /** Clinic members to choose by name or phone. */
+    searchPeople: build.query<
+      AnnouncementPersonView[],
+      AnnouncementPeopleQuery
+    >({
+      query: (params) => ({ url: '/announcements/people', params }),
+      rawResponseSchema: z.array(announcementPersonViewSchema),
+    }),
+    /** Who was shown a sender's announcements, or one's, person by person. */
+    listReach: build.query<ReachPage, ReachSearch>({
+      query: (params) => ({ url: '/announcements/reach', params }),
+      rawResponseSchema: z.array(announcementReachRowSchema),
+      transformResponse: (items: AnnouncementReachRow[], meta) => ({
+        items,
+        total: totalOf(meta, items.length),
+      }),
+      providesTags: tags,
+    }),
     getAnnouncementStats: build.query<AnnouncementStatsView, string>({
       query: (id) => `/announcements/${id}/stats`,
       rawResponseSchema: announcementStatsViewSchema,
@@ -228,6 +268,9 @@ export const {
   useCreateAnnouncementImageMutation,
   useCountAudienceQuery,
   useSearchAnnouncementProductsQuery,
+  useSearchOwnProductsQuery,
+  useSearchPeopleQuery,
+  useListReachQuery,
   useGetAnnouncementStatsQuery,
   useListRegistrationsQuery,
   useDownloadRegistrationsMutation,

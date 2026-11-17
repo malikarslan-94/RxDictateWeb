@@ -48,6 +48,10 @@ const MESSAGES: Partial<Record<AnyErrorCode, string>> = {
   [ErrorCode.ANNOUNCEMENT_ENDED]: 'This has already started or ended.',
   [ErrorCode.ANNOUNCEMENT_NOT_AN_EVENT]:
     'Only a seminar or an event takes a reminder or a registration.',
+  [ErrorCode.ANNOUNCEMENT_ALLOWANCE_USED]:
+    'This company has published all the posts its allowance gives it this month. Raise its allowance on its page, or publish next month.',
+  [ErrorCode.ANNOUNCEMENT_REACH_OVER_ALLOWANCE]:
+    'This reaches more people than the company’s allowance lets one post reach. Narrow who sees it, or raise the allowance.',
   [ErrorCode.OP_INVALID]: "That change couldn't be saved. Please try again.",
 };
 

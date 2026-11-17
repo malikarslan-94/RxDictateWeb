@@ -1,12 +1,31 @@
 import { z } from 'zod';
 
 import { commonCopy } from '@/constants/copy';
-import { PROVINCES } from '@/contract';
+import { PROVINCES, announcementAllowanceSchema } from '@/contract';
 import { toE164 } from '@/utils/phone';
 
 import { adminCopy } from './copy';
 
 const errors = adminCopy.form.errors;
+const limits = announcementAllowanceSchema.shape;
+
+/** Blank for no limit, or a number the contract's limit takes. */
+const limitField = (limit: z.ZodType) =>
+  z
+    .string()
+    .trim()
+    .refine(
+      (value) => value === '' || limit.safeParse(Number(value)).success,
+      adminCopy.allowanceForm.invalid,
+    );
+
+/** A company's announcement allowance, as RxDictate types it. */
+export const allowanceSchema = z.object({
+  postsPerMonth: limitField(limits.postsPerMonth),
+  peoplePerPost: limitField(limits.peoplePerPost),
+});
+
+export type AllowanceInput = z.input<typeof allowanceSchema>;
 
 const isPhone = (value: string) => toE164(value) !== null;
 

@@ -3,14 +3,18 @@ import { commonCopy } from '@/constants/copy';
 import { DATED_KINDS } from '@/contract';
 import type {
   AnnouncementProductView,
+  AnnouncementRegistrationView,
   AnnouncementSlotView,
   AnnouncementView,
+  CompanyProductView,
 } from '@/contract';
 import {
   formatClockTime,
   formatDayAndDate,
+  formatPrintDate,
   formatShortDate,
 } from '@/utils/date';
+import { formatE164 } from '@/utils/phone';
 
 import {
   AnnouncementStatus,
@@ -18,9 +22,11 @@ import {
   STATUS_TONE,
 } from './constants';
 import { announcementsCopy as copy } from './copy';
+import { personMarkOf } from './personValues';
 import type {
   AnnouncementRow,
   ProductRow,
+  RegistrationLine,
   SlotItem,
   StatusMark,
 } from './types';
@@ -90,12 +96,25 @@ export function toSlotItem(
   };
 }
 
-export function statusMark(view: AnnouncementView): StatusMark {
+/** Where one stands: draft, live, ended or taken down. A company's view has the same two fields. */
+export function statusMark(
+  view: Pick<AnnouncementView, 'status' | 'ended'>,
+): StatusMark {
   const state =
     view.status === AnnouncementStatus.published && view.ended
       ? 'ended'
       : view.status;
   return { label: copy.statuses[state], tone: STATUS_TONE[state] };
+}
+
+/** "26 Sep – 10 Oct". */
+export function windowOf(
+  view: Pick<AnnouncementView, 'showFrom' | 'showUntil'>,
+) {
+  return copy.list.window(
+    formatShortDate(view.showFrom),
+    formatShortDate(view.showUntil),
+  );
 }
 
 export function toAnnouncementRow(view: AnnouncementView): AnnouncementRow {
@@ -104,11 +123,40 @@ export function toAnnouncementRow(view: AnnouncementView): AnnouncementRow {
     title: view.title,
     kind: copy.kinds[view.kind],
     from: view.sponsor?.name ?? copy.slot.fromRxDictate,
-    window: copy.list.window(
-      formatShortDate(view.showFrom),
-      formatShortDate(view.showUntil),
-    ),
+    window: windowOf(view),
     status: statusMark(view),
+    person: view.forPerson ? personMarkOf(view.forPerson) : null,
+  };
+}
+
+/** Options for a choice, each labelled from copy. */
+export const optionsOf = <V extends string>(
+  values: readonly V[],
+  labels: Record<V, string>,
+) => values.map((value) => ({ value, label: labels[value] }));
+
+/** One of a company's own products, in its announcement's medicine field. */
+export function toOwnProductRow(view: CompanyProductView): ProductRow {
+  return {
+    id: view.id,
+    name: productNameOf(view) ?? view.brand,
+    detail:
+      [commonCopy.medicineForms[view.form], view.composition]
+        .filter(Boolean)
+        .join(' · ') || null,
+  };
+}
+
+/** One registration, as a table shows it. */
+export function toRegistrationLine(
+  view: AnnouncementRegistrationView,
+): RegistrationLine {
+  return {
+    id: view.id,
+    name: view.name,
+    phone: formatE164(view.phone),
+    clinic: view.clinic.name,
+    at: formatPrintDate(view.registeredAt),
   };
 }
 

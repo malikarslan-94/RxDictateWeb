@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
-import { Routes } from '@/constants/routes';
+import { Routes, companyAnnouncementCorrectPath } from '@/constants/routes';
 import { submissionTypeSchema } from '@/contract';
 import { useSubmission } from '@/features/submissions';
 
@@ -19,7 +19,8 @@ const SubmissionType = submissionTypeSchema.enum;
 /**
  * One of the company's submissions: withdraw it, or, when RxDictate asked for
  * changes, correct it and send it again. A product's details are corrected in
- * the form; anything else is sent again as it stands.
+ * the form, an announcement in its own editor; anything else is sent again as
+ * it stands.
  */
 export function useCompanySubmission() {
   const navigate = useNavigate();
@@ -29,6 +30,8 @@ export function useCompanySubmission() {
   const view = submission.view;
   const isNewProduct = view?.type === SubmissionType['drug.create'];
   const isChange = view?.type === SubmissionType['drug.update'];
+  const isAnnouncement = view?.type === SubmissionType['announcement.create'];
+  const isCorrectable = isNewProduct || isChange || isAnnouncement;
   const live = submission.current
     ? drugToProductForm(submission.current)
     : EMPTY_PRODUCT;
@@ -36,12 +39,18 @@ export function useCompanySubmission() {
   return {
     submission,
     back: () => navigate(Routes.companySubmissions),
-    /** A product's details are corrected in the form before going again. */
-    canCorrect: submission.canResubmit && (isNewProduct || isChange),
-    canSendAgain: submission.canResubmit && !isNewProduct && !isChange,
+    /** A product's details, or an announcement, are corrected before going again. */
+    canCorrect: submission.canResubmit && isCorrectable,
+    canSendAgain: submission.canResubmit && !isCorrectable,
     correctLabel: companyCopy.submissions.resubmit,
     isCorrecting,
-    openCorrect: () => setIsCorrecting(true),
+    openCorrect: () => {
+      if (isAnnouncement && view) {
+        navigate(companyAnnouncementCorrectPath(view.id));
+      } else {
+        setIsCorrecting(true);
+      }
+    },
     closeCorrect: () => setIsCorrecting(false),
     initial: view ? payloadToProductForm(view.payload, live) : EMPTY_PRODUCT,
     withRegistrationNo: isNewProduct,

@@ -3,6 +3,7 @@ import { SearchInput, Spinner, TextLink } from '@/ui';
 
 import { announcementsCopy } from '../copy';
 import type { ProductPicker } from '../hooks/useProductPicker';
+import { PickList } from './PickList';
 
 const copy = announcementsCopy.editor;
 
@@ -36,7 +37,7 @@ export function ProductField({ product }: ProductFieldProps) {
             value={product.text}
             onChange={(event) => product.setText(event.target.value)}
             onBlur={product.onBlur}
-            placeholder={copy.productSearch}
+            placeholder={product.placeholder}
             aria-label={copy.product}
             aria-invalid={product.error ? true : undefined}
           />
@@ -45,28 +46,7 @@ export function ProductField({ product }: ProductFieldProps) {
               <Spinner className="size-4" />
             </div>
           ) : null}
-          {product.rows.length > 0 ? (
-            <ul className="relative mt-2 flex max-h-60 flex-col overflow-y-auto rounded-card border border-border">
-              {product.rows.map((row) => (
-                <li key={row.id}>
-                  <button
-                    type="button"
-                    onClick={row.choose}
-                    className="flex w-full flex-col px-4 py-2 text-left hover:bg-primary-tint"
-                  >
-                    <span className="block truncate text-body font-bold">
-                      {row.name}
-                    </span>
-                    {row.detail ? (
-                      <span className="block truncate text-meta text-ink-secondary">
-                        {row.detail}
-                      </span>
-                    ) : null}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          <PickList rows={product.rows} />
           {product.emptyText ? (
             <p className="mt-2 text-meta text-ink-secondary">
               {product.emptyText}

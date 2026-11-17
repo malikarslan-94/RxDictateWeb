@@ -49,46 +49,80 @@ export function emptyAnnouncementForm(
     specialties: [],
     provinces: [],
     cities: '',
+    userIds: [],
   };
 }
 
-export function toAnnouncementForm(view: AnnouncementView): AnnouncementForm {
-  const event = view.event;
+/** What it says, its dates and its audience's rules: a saved one's, or a company's payload. */
+type Content = Pick<
+  AnnouncementView,
+  | 'kind'
+  | 'title'
+  | 'body'
+  | 'link'
+  | 'cta'
+  | 'imageKey'
+  | 'event'
+  | 'drugId'
+  | 'showFrom'
+  | 'showUntil'
+> & {
+  audience: Pick<
+    AnnouncementAudience,
+    'roles' | 'specialties' | 'provinces' | 'cities'
+  >;
+};
+
+/** The parts of the form a saved announcement and a company's payload share. */
+export function contentToForm(
+  content: Content,
+): Omit<
+  AnnouncementForm,
+  'sponsorId' | 'placements' | 'priority' | 'maxShows' | 'userIds'
+> {
+  const event = content.event;
   return {
-    kind: view.kind,
-    title: view.title,
-    body: view.body,
-    link: view.link ?? '',
-    cta: view.cta,
-    imageKey: view.imageKey,
-    sponsorId: view.sponsor?.id ?? '',
-    drugId: view.drugId ?? '',
+    kind: content.kind,
+    title: content.title,
+    body: content.body,
+    link: content.link ?? '',
+    cta: content.cta,
+    imageKey: content.imageKey,
+    drugId: content.drugId ?? '',
     eventDate: event ? toDateString(event.startsAt) : '',
     startsTime: event ? toTimeString(event.startsAt) : '',
     endsTime: event?.endsAt ? toTimeString(event.endsAt) : '',
     place: event?.place ?? '',
     onlineUrl: event?.onlineUrl ?? '',
-    showFrom: toDateString(view.showFrom),
+    showFrom: toDateString(content.showFrom),
     // The last day it shows, as picked: the server keeps the end of that day.
-    showUntil: toDateString(view.showUntil),
+    showUntil: toDateString(content.showUntil),
+    roles: content.audience.roles,
+    specialties: content.audience.specialties,
+    provinces: content.audience.provinces,
+    cities: content.audience.cities.join(', '),
+  };
+}
+
+export function toAnnouncementForm(view: AnnouncementView): AnnouncementForm {
+  return {
+    ...contentToForm(view),
+    sponsorId: view.sponsor?.id ?? '',
     placements: view.placements,
     priority: view.priority === 0 ? '' : String(view.priority),
     maxShows: view.maxShows === null ? '' : String(view.maxShows),
-    roles: view.audience.roles,
-    specialties: view.audience.specialties,
-    provinces: view.audience.provinces,
-    cities: view.audience.cities.join(', '),
+    userIds: view.audience.userIds,
   };
 }
 
 /**
- * The audience as the server takes it. The clinics and people an audience
- * names one by one aren't edited here, so they're kept as they were.
+ * The audience as the server takes it. The clinics an audience names one by
+ * one aren't edited here, so they're kept as they were.
  */
 export function toAudience(
   form: Pick<
     AnnouncementForm,
-    'roles' | 'specialties' | 'provinces' | 'cities'
+    'roles' | 'specialties' | 'provinces' | 'cities' | 'userIds'
   >,
   kept: AnnouncementView | null,
 ): AnnouncementAudience {
@@ -98,7 +132,7 @@ export function toAudience(
     provinces: form.provinces,
     cities: splitList(form.cities),
     organisationIds: kept?.audience.organisationIds ?? [],
-    userIds: kept?.audience.userIds ?? [],
+    userIds: form.userIds,
   };
 }
 

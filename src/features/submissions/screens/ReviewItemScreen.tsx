@@ -34,8 +34,20 @@ export function ReviewItemScreen() {
         <div className="flex max-w-4xl flex-col gap-5">
           <SubmissionDetail
             submission={submission}
-            extra={<DuplicatesCard submission={submission} />}
+            extra={
+              submission.isAnnouncement ? null : (
+                <DuplicatesCard submission={submission} />
+              )
+            }
           />
+          {submission.openDraft ? (
+            <div className="flex justify-end">
+              <Button
+                label={copy.actions.openDraft}
+                onClick={submission.openDraft}
+              />
+            </div>
+          ) : null}
           {submission.mayDecide ? (
             <div className="flex flex-wrap justify-end gap-3">
               <Button
@@ -49,13 +61,9 @@ export function ReviewItemScreen() {
                 onClick={() => submission.askNote({ mode: NoteMode.changes })}
               />
               <Button
-                label={
-                  submission.isProposal
-                    ? copy.actions.publish
-                    : copy.actions.approve
-                }
+                label={submission.approveLabel}
                 loading={submission.isApproving}
-                onClick={submission.approve}
+                onClick={() => void submission.approve()}
               />
             </div>
           ) : null}

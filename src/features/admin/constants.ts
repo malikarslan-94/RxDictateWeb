@@ -13,3 +13,4 @@ export const COMPANY_SEARCH_DEBOUNCE_MS = 250;
 
 /** Ties the Save button in a dialog's footer to the form above it. */
 export const COMPANY_FORM_ID = 'company-form';
+export const ALLOWANCE_FORM_ID = 'allowance-form';
