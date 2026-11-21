@@ -559,7 +559,7 @@ by company and by doctor, "Who it reached" shows for one announcement and for
 a sender, a company's page has its allowance, and the review queue shows a
 company's announcement as it would look and opens the draft it becomes. A
 company has an Announcements page to send one, follow it, and see its totals
-and registrations. Two gaps are in §23.
+and registrations. The two gaps it left are §23, now shipped.
 
 What follows is the request as it was sent.
 
@@ -711,7 +711,23 @@ firstShownAt, lastShownAt } | null`, filled only when `userId` is sent. It
 
 ## 23. A company's announcement in the review queue: its medicine and image
 
-**Now:** for an `announcement.create`, `GET /submissions/:id` has `current:
+Status: **Shipped** in clinic-api `db47d8f` (17 Nov 2026), pushed to `main`
+with `b0977e2`. The server named the shapes differently: the product is
+`announcementProductRefSchema` (`AnnouncementProductRef`, the old private
+`productViewSchema`, renamed so it isn't confused with
+`announcementProductViewSchema`), the image `signedImageSchema`
+(`SignedImage`), and the part `SubmissionAnnouncement`. The announcement
+views' shapes are unchanged.
+
+On the web: the review's card names the medicine (or says it's gone from the
+catalog) and its preview shows the medicine and the image; the company's
+editor, correcting one sent back, starts with both. The image and medicine
+pickers now start from what was saved (`saved`), the console's view or what
+the company sent, instead of from a whole announcement view.
+
+What follows is the request as it was sent.
+
+**Was:** for an `announcement.create`, `GET /submissions/:id` has `current:
 null` (the submission's `drugId` stays null) and the payload holds only
 `imageKey`. So the reviewer reads "One of the company's own" for a product's
 medicine and "Attached" for its image, and sees both only on the draft that

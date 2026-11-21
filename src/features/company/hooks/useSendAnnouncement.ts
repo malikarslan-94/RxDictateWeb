@@ -41,6 +41,7 @@ export function useSendAnnouncement() {
     companyId: membership?.practiceId ?? '',
     companyName: membership?.practiceName ?? '',
     initial,
+    announcement: submission.announcement,
     note: company.data
       ? allowanceText(company.data.announcementAllowance)
       : null,

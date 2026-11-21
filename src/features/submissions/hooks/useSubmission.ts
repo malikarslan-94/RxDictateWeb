@@ -75,6 +75,8 @@ export function useSubmission(id: string | undefined) {
     isAnnouncement,
     /** The sending company's announcement allowance, for an announcement. */
     allowance: data?.allowance ?? null,
+    /** An announcement's medicine and image, as the server names them. */
+    announcement: data?.announcement ?? null,
     compare: view && !isAnnouncement ? compareRows(view, current) : [],
     /** The live row it's about, for a sender correcting a change. */
     current,

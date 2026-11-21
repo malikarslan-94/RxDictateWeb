@@ -142,7 +142,6 @@ export const announcementsCopy = {
     ownProductNone:
       'You have no live products yet. Add or claim one under Products first.',
     ownProductNoMatch: 'None of your products match.',
-    productEarlier: 'The medicine chosen before',
     changeProduct: 'Change',
     productRequired: 'Choose the medicine',
     event: 'When and where',
@@ -257,11 +256,6 @@ export const announcementsCopy = {
     audience: 'For',
     everyone: 'Everyone in a clinic',
     medicine: 'Medicine',
-    // TODO(backend): the submission doesn't name the medicine or carry the
-    // image's link yet; docs/backend-requests/web-client.md §23.
-    medicineLater: 'One of the company’s own. Its name shows on the draft.',
-    image: 'Image',
-    imageLater: 'Attached. It shows on the draft.',
     link: 'Link',
     allowance: 'Allowance',
     noLimit: 'No limit set',

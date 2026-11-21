@@ -1,4 +1,7 @@
-import type { AnnouncementAllowanceView } from '@/contract';
+import type {
+  AnnouncementAllowanceView,
+  SubmissionAnnouncement,
+} from '@/contract';
 import { Banner, Card } from '@/ui';
 
 import { announcementsCopy } from '../copy';
@@ -16,6 +19,8 @@ export type AnnouncementRequestCardProps = {
   payload: Record<string, unknown>;
   sponsorName: string;
   allowance: AnnouncementAllowanceView | null;
+  /** Its medicine and image, as the server names them. */
+  announcement: SubmissionAnnouncement | null;
 };
 
 /** A company's announcement in the review queue: how it would look, and what it would like. */
@@ -23,10 +28,11 @@ export function AnnouncementRequestCard({
   payload,
   sponsorName,
   allowance,
+  announcement,
 }: AnnouncementRequestCardProps) {
   const sent = readCompanyPayload(payload);
   if (!sent) return <Banner tone="warning">{copy.unreadable}</Banner>;
-  const summary = toRequestSummary(sent, sponsorName);
+  const summary = toRequestSummary(sent, sponsorName, announcement);
   const rows = allowance
     ? [
         ...summary.rows,

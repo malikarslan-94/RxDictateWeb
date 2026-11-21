@@ -12,6 +12,7 @@ import {
 import type {
   CompanyAnnouncementPayload,
   CreateCompanyAnnouncementBody,
+  SubmissionAnnouncement,
 } from '@/contract';
 import { useInView } from '@/hooks/useInView';
 import { messageFor, toApiError } from '@/lib/api';
@@ -43,6 +44,8 @@ export type CompanyAnnouncementFormOptions = {
   companyName: string;
   /** What it sent before, when correcting it. */
   initial: CompanyAnnouncementPayload | null;
+  /** The medicine and image that names, as the server shows them. */
+  announcement: SubmissionAnnouncement | null;
   /** Sends it; throws what the server said, for the form to show. */
   onSend: (payload: CreateCompanyAnnouncementBody) => Promise<unknown>;
 };
@@ -56,6 +59,7 @@ export function useCompanyAnnouncementForm({
   companyId,
   companyName,
   initial,
+  announcement,
   onSend,
 }: CompanyAnnouncementFormOptions) {
   const [failure, setFailure] = useState<string | null>(null);
@@ -71,11 +75,17 @@ export function useCompanyAnnouncementForm({
   const isProduct = values.kind === AnnouncementKind.product;
   const image = useAnnouncementImage({
     imageKey: values.imageKey,
-    view: null,
+    saved: initial
+      ? { imageKey: initial.imageKey, image: announcement?.image ?? null }
+      : null,
     onKey: (key) => setValue('imageKey', key, { shouldDirty: true }),
   });
   const reach = useAudienceReach(control, null);
-  const product = useProductPicker(control, null, true);
+  const product = useProductPicker(
+    control,
+    announcement?.product ?? null,
+    true,
+  );
 
   const form: EditorForm = {
     control,

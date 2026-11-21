@@ -4,7 +4,7 @@ import type { Control } from 'react-hook-form';
 import { skipToken } from '@reduxjs/toolkit/query';
 
 import { drugStatusSchema } from '@/contract';
-import type { AnnouncementView } from '@/contract';
+import type { AnnouncementProductRef } from '@/contract';
 import { useDebounce } from '@/hooks/useDebounce';
 
 import {
@@ -25,38 +25,34 @@ const copy = announcementsCopy.editor;
 const DrugStatus = drugStatusSchema.enum;
 
 const startingProduct = (
-  view: AnnouncementView | null,
   drugId: string,
-): ProductRow | null => {
-  if (view?.drugId) {
-    return {
-      id: view.drugId,
-      name: productNameOf(view.product) ?? copy.productGone,
-      detail: null,
-    };
-  }
-  // A company correcting what it sent: the payload names the medicine by id only.
-  return drugId
-    ? { id: drugId, name: copy.productEarlier, detail: null }
+  product: AnnouncementProductRef | null,
+): ProductRow | null =>
+  drugId
+    ? {
+        id: drugId,
+        name: productNameOf(product) ?? copy.productGone,
+        detail: null,
+      }
     : null;
-};
 
 /**
  * A product announcement's medicine: one of the sponsor's own active
  * national medicines, listed as they type. The server takes only the
  * sponsor's own, so choosing another sponsor clears it. A company (`isOwn`)
- * chooses from its own live products.
+ * chooses from its own live products. `saved` names the medicine the form
+ * starts with, as the server sent it (null when it's gone from the catalog).
  */
 export function useProductPicker(
   control: Control<AnnouncementForm, unknown, AnnouncementForm>,
-  view: AnnouncementView | null,
+  saved: AnnouncementProductRef | null,
   isOwn = false,
 ) {
   const { field, fieldState } = useController({ control, name: 'drugId' });
   const [kind, sponsorId] = useWatch({ control, name: ['kind', 'sponsorId'] });
   const [text, setText] = useState('');
   const [chosen, setChosen] = useState(() =>
-    startingProduct(view, field.value),
+    startingProduct(field.value, saved),
   );
   const q = useDebounce(text.trim(), PRODUCT_SEARCH_DEBOUNCE_MS);
   const isChoosing =

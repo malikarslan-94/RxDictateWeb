@@ -6,6 +6,7 @@ import {
 import type {
   AnnouncementAllowanceView,
   CompanyAnnouncementPayload,
+  SubmissionAnnouncement,
 } from '@/contract';
 import { formatMonth, formatPrintDate } from '@/utils/date';
 
@@ -14,6 +15,7 @@ import { announcementsCopy } from './copy';
 import { companyPayloadToForm } from './companyFormValues';
 import { toPreview } from './formValues';
 import type { PreviewItem } from './types';
+import { productNameOf } from './utils';
 
 const copy = announcementsCopy.request;
 
@@ -48,9 +50,13 @@ const audienceOf = (audience: CompanyAnnouncementPayload['audience']) => {
 export function toRequestSummary(
   payload: CompanyAnnouncementPayload,
   sponsorName: string,
+  announcement: SubmissionAnnouncement | null,
 ): RequestSummary {
   const form = companyPayloadToForm(payload, '');
   const isProduct = payload.kind === AnnouncementKind.product;
+  const productName = isProduct
+    ? productNameOf(announcement?.product ?? null)
+    : null;
   const rows: (RequestRow | null)[] = [
     {
       key: 'dates',
@@ -66,10 +72,11 @@ export function toRequestSummary(
       value: audienceOf(payload.audience),
     },
     isProduct
-      ? { key: 'medicine', label: copy.medicine, value: copy.medicineLater }
-      : null,
-    payload.imageKey
-      ? { key: 'image', label: copy.image, value: copy.imageLater }
+      ? {
+          key: 'medicine',
+          label: copy.medicine,
+          value: productName ?? announcementsCopy.editor.productGone,
+        }
       : null,
     payload.link
       ? { key: 'link', label: copy.link, value: payload.link }
@@ -78,8 +85,8 @@ export function toRequestSummary(
   return {
     preview: toPreview(form, {
       sponsorName,
-      imageUrl: null,
-      productName: null,
+      imageUrl: announcement?.image?.url ?? null,
+      productName,
     }),
     rows: rows.filter((row): row is RequestRow => row !== null),
   };

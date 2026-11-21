@@ -48,6 +48,7 @@ export function SubmissionDetail({ submission, extra }: SubmissionDetailProps) {
           payload={view.payload}
           sponsorName={view.organisation.name}
           allowance={submission.allowance}
+          announcement={submission.announcement}
         />
       ) : (
         <CompareCard submission={submission} />

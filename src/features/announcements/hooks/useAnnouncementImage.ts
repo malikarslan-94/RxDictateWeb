@@ -16,14 +16,16 @@ type ImageType = (typeof ANNOUNCEMENT_IMAGE.contentTypes)[number];
 /**
  * The editor's image: picked, sent straight to storage, and its key put in
  * the form. The preview of a new pick is an object URL, let go when replaced.
+ * `saved` is the image it started with (an announcement's, or what a company
+ * sent before) and its signed link.
  */
 export function useAnnouncementImage({
   imageKey,
-  view,
+  saved,
   onKey,
 }: {
   imageKey: string | null;
-  view: AnnouncementView | null;
+  saved: Pick<AnnouncementView, 'imageKey' | 'image'> | null;
   onKey: (key: string | null) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -39,8 +41,10 @@ export function useAnnouncementImage({
     [localUrl],
   );
 
-  const saved =
-    imageKey && imageKey === view?.imageKey ? (view.image?.url ?? null) : null;
+  const savedUrl =
+    imageKey && imageKey === saved?.imageKey
+      ? (saved.image?.url ?? null)
+      : null;
 
   const upload = async (file: File) => {
     if (!IMAGE_TYPES.includes(file.type)) return setError(copy.imageWrongType);
@@ -68,7 +72,7 @@ export function useAnnouncementImage({
   return {
     inputRef,
     accept: ANNOUNCEMENT_IMAGE.contentTypes.join(','),
-    previewUrl: imageKey ? (localUrl ?? saved) : null,
+    previewUrl: imageKey ? (localUrl ?? savedUrl) : null,
     hasImage: imageKey !== null,
     isUploading,
     error,

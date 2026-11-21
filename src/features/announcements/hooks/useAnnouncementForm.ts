@@ -67,11 +67,11 @@ export function useAnnouncementForm(view: AnnouncementView | null) {
   const isProduct = kind === AnnouncementKind.product;
   const image = useAnnouncementImage({
     imageKey,
-    view,
+    saved: view,
     onKey: (key) => setValue('imageKey', key, { shouldDirty: true }),
   });
   const reach = useAudienceReach(control, view);
-  const product = useProductPicker(control, view);
+  const product = useProductPicker(control, view?.product ?? null);
   const people = usePeoplePicker(control, view);
   const chosenClinics = view?.audience.organisationIds.length ?? 0;
   const companyList = companies.data?.items ?? [];

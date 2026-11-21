@@ -33,6 +33,7 @@ export function SendAnnouncementScreen() {
           companyId={page.companyId}
           companyName={page.companyName}
           initial={page.initial}
+          announcement={page.announcement}
           note={page.note}
           onSend={page.onSend}
         />
