@@ -166,7 +166,7 @@ export type AuthMode = (typeof AuthMode)[keyof typeof AuthMode];
 ## 10. API and errors
 
 - `lib/api` holds the one `baseApi` and its `baseQuery`, the only HTTP client. It unwraps `{ data, meta }`, returns errors as `ApiError { code, message, details, status }`, adds `Authorization`, `X-Practice-Id` and `X-Location-Id`, and refreshes the token once on 401 — single-flight across every tab of the browser (`navigator.locks`).
-- In development Vite proxies `/api` to clinic-api, so the page needs no CORS. A deployed build sets `VITE_API_URL`.
+- In development Vite proxies `/api` to clinic-api, so the page needs no CORS; `VITE_API_URL` in `.env.local` (see `.env.example`) skips the proxy and calls that server directly, such as the deployed test server (its `CORS_ORIGINS` is `*`). A deployed build sets `VITE_API_URL`.
 - Validate responses against the contract with `rawResponseSchema`. A mismatch becomes `INVALID_RESPONSE`, not a crash.
 - After a change, refresh lists with tags (`providesTags` / `invalidatesTags`), not manual refetches.
 - Every action says how it went, in a toast. A mutation that fails says so by itself, with the message from `errorMessages.ts` (the session's own errors excepted). A mutation that works names its message where it's defined: `extraOptions: { success: featureCopy.toast.x }`. A background mutation (marking a report seen, marking notifications read, signing out) passes `extraOptions: { quiet: true }`. Successes from one action arrive together and share one toast. A form still shows its own failure in its `Banner`, so the reason stays beside the fields.

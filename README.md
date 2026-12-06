@@ -17,6 +17,11 @@ yarn install
 yarn dev            # http://localhost:5173
 ```
 
+To use the deployed test server instead of a local clinic-api, copy
+`.env.example` to `.env.local` (git-ignored) and restart `yarn dev`. With
+`VITE_API_URL` set, the browser calls that server directly, live updates
+included. That works because the test server's `CORS_ORIGINS` is `*`.
+
 Vite proxies `/api` to `http://localhost:3000` and drops the browser's
 `Origin` header on the way, so clinic-api's origin allow-list needs no entry
 for the dev server. A deployed build sets `VITE_API_URL` (including `/api/v1`):
