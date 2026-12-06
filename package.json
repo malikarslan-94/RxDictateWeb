@@ -1,4 +1,5 @@
 {
+  "packageManager": "yarn@1.22.22",
   "name": "clinic-web",
   "private": true,
   "version": "1.0.0",
