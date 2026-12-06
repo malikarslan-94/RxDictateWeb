@@ -29,6 +29,7 @@ export function useHotkey(
   handler.current = onPress;
 
   useEffect(() => {
+    console.log('Hotkey enabled:');
     if (!isEnabled) return;
     const onKey = (event: KeyboardEvent) => {
       const withCtrl = event.ctrlKey || event.metaKey;
