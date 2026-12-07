@@ -18,6 +18,8 @@ export const ClientErrorCode = {
   INVALID_RESPONSE: 'INVALID_RESPONSE',
   /** Storage refused a file's bytes, e.g. its signed link had expired. */
   UPLOAD_FAILED: 'UPLOAD_FAILED',
+  /** The site's /runtime-config.json is missing or has no API address. */
+  RUNTIME_CONFIG_INVALID: 'RUNTIME_CONFIG_INVALID',
   UNKNOWN: 'UNKNOWN',
 } as const;
 

@@ -12,7 +12,7 @@ import { DAYS } from '@/constants/days';
 import type { DayKey } from '@/constants/days';
 import { printCopy } from '@/constants/printCopy';
 import { WEIGHT_UNIT } from '@/features/vitals';
-import { API_BASE_URL } from '@/lib/api';
+import { apiBaseUrl } from '@/lib/api';
 import { addDays, formatPrintDate, formatWeekdayDate } from '@/utils/date';
 import { formatDays } from '@/utils/days';
 import { formatE164 } from '@/utils/phone';
@@ -192,7 +192,7 @@ export function buildPrintout(input: {
     rxNumber: rx.number,
     verifyQrUrl:
       !isDraft && rx.verification
-        ? `${API_BASE_URL}${verifyQrPath(rx.verification.code)}`
+        ? `${apiBaseUrl()}${verifyQrPath(rx.verification.code)}`
         : null,
     signature: signatureName(letterhead.doctorName),
     signedBy: doctorName,

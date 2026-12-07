@@ -18,6 +18,8 @@ const MESSAGES: Partial<Record<AnyErrorCode, string>> = {
   [ClientErrorCode.INVALID_RESPONSE]: GENERIC_ERROR_MESSAGE,
   [ClientErrorCode.UPLOAD_FAILED]:
     "A page didn't upload. Check your internet and try again.",
+  [ClientErrorCode.RUNTIME_CONFIG_INVALID]:
+    "This site isn't set up yet: it doesn't know where its server is. Please contact RxDictate.",
   [ClientErrorCode.UNKNOWN]: GENERIC_ERROR_MESSAGE,
 
   [ErrorCode.RATE_LIMITED]: 'Too many attempts. Wait a minute and try again.',

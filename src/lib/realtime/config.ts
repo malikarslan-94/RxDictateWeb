@@ -1,13 +1,14 @@
 import { REALTIME_HEARTBEAT_MS, REALTIME_PATH } from '@/contract';
-import { API_BASE_URL } from '@/lib/api';
+import { apiBaseUrl } from '@/lib/api';
 
 /**
  * The socket's address: the API's own host, over wss from an https page. In
  * development that's the Vite server, which passes the socket on to
- * clinic-api like any other /api request.
+ * clinic-api like any other /api request. It opens only once signed in,
+ * which took an API answer, so the address has loaded by then.
  */
 export function realtimeUrl(): string {
-  const url = new URL(API_BASE_URL, window.location.href);
+  const url = new URL(apiBaseUrl(), window.location.href);
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
   url.pathname = REALTIME_PATH;
   url.search = '';

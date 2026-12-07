@@ -24,14 +24,30 @@ included. That works because the test server's `CORS_ORIGINS` is `*`.
 
 Vite proxies `/api` to `http://localhost:3000` and drops the browser's
 `Origin` header on the way, so clinic-api's origin allow-list needs no entry
-for the dev server. A deployed build sets `VITE_API_URL` (including `/api/v1`):
+for the dev server. `VITE_API_URL` is for development only.
+
+## Deploy (Cloudflare Worker)
+
+The site is a Cloudflare Worker (`wrangler.jsonc`) that serves `dist/` and runs
+`worker.js` for one path: `/runtime-config.json`, which answers the
+`PUBLIC_API_BASE_URL` variable as `{ "apiBaseUrl": "…" }`. A deployed build
+reads the API's address from there before its first request, so one build
+works against any server. Set the variable in the dashboard under the Worker's
+**Settings → Variables and Secrets** (runtime, not the Build variables), as
+the API root including `/api/v1`. `keep_vars` stops a deploy from removing it.
+Without it, `/runtime-config.json` answers 503 and the app says it isn't set
+up.
 
 ```sh
-VITE_API_URL=https://api.example.com/api/v1 yarn build
+yarn build
+npx wrangler deploy
 ```
 
-The deployed web app's address must then be in clinic-api's `CORS_ORIGINS`,
-or every request is refused with "Origin not allowed".
+To try the Worker locally, put `PUBLIC_API_BASE_URL=…` in `.dev.vars`
+(git-ignored), then `yarn build && npx wrangler dev`.
+
+The deployed web app's address must be in clinic-api's `CORS_ORIGINS`, or
+every request is refused with "Origin not allowed".
 
 ## Scripts
 

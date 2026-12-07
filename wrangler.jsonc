@@ -1,0 +1,19 @@
+// The web app on Cloudflare: the built files in dist/, and worker.js answering
+// /runtime-config.json with the API's address (PUBLIC_API_BASE_URL).
+{
+  // Must match the Worker's name in the Cloudflare dashboard.
+  "name": "rxdictateweb",
+  "main": "./worker.js",
+  "compatibility_date": "2026-12-01",
+  // PUBLIC_API_BASE_URL is set in the dashboard: a deploy must not remove it.
+  "keep_vars": true,
+  // The custom domain (rxdictate.com) is managed in the dashboard. Routes
+  // listed here would override the dashboard's on every deploy.
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // React Router's paths (/v/:code, /i/:code…) get index.html.
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/runtime-config.json"],
+  },
+}

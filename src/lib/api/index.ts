@@ -1,5 +1,5 @@
 export { ALL_API_TAGS, baseApi, ApiTag } from './baseApi';
-export { API_BASE_URL } from './config';
+export { apiBaseUrl } from './runtimeConfig';
 export { RefreshOutcome, refreshSessionNow } from './baseQuery';
 export type { ApiExtraOptions, ApiMeta } from './baseQuery';
 export { toApiError, detailNumber } from './apiError';

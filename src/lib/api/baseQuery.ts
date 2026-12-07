@@ -26,8 +26,9 @@ import { ToastTone, toastShown } from '@/lib/toast';
 
 import { fromFetchError } from './apiError';
 import type { ApiError } from './apiError';
-import { API_BASE_URL, Header, REQUEST_TIMEOUT_MS } from './config';
+import { Header, REQUEST_TIMEOUT_MS } from './config';
 import { messageFor } from './errorMessages';
+import { apiBaseUrl, loadApiBaseUrl } from './runtimeConfig';
 
 /** RTK's request meta plus the envelope's `meta` (paging and the like). */
 export type ApiMeta = FetchBaseQueryMeta & {
@@ -73,19 +74,37 @@ const NOT_TOASTED: readonly AnyErrorCode[] = [
   ErrorCode.MEMBERSHIP_REMOVED,
 ];
 
-const rawBaseQuery = fetchBaseQuery({
-  baseUrl: API_BASE_URL,
-  timeout: REQUEST_TIMEOUT_MS,
-  prepareHeaders: (headers, { getState }) => {
-    const { accessToken, practiceId, locationId } = selectRequestScope(
-      getState() as SessionRootState,
-    );
-    if (accessToken) headers.set(Header.Authorization, `Bearer ${accessToken}`);
-    if (practiceId) headers.set(Header.PracticeId, practiceId);
-    if (locationId) headers.set(Header.LocationId, locationId);
-    return headers;
-  },
-});
+type FetchQuery = ReturnType<typeof fetchBaseQuery>;
+
+/** Made once the API's address has loaded; it never changes after that. */
+let fetchFromApi: FetchQuery | null = null;
+
+/** One request to the API. Only after `loadApiBaseUrl()` has answered. */
+const rawBaseQuery = (...args: Parameters<FetchQuery>) => {
+  fetchFromApi ??= fetchBaseQuery({
+    baseUrl: apiBaseUrl(),
+    timeout: REQUEST_TIMEOUT_MS,
+    prepareHeaders: (headers, { getState }) => {
+      const { accessToken, practiceId, locationId } = selectRequestScope(
+        getState() as SessionRootState,
+      );
+      if (accessToken) {
+        headers.set(Header.Authorization, `Bearer ${accessToken}`);
+      }
+      if (practiceId) headers.set(Header.PracticeId, practiceId);
+      if (locationId) headers.set(Header.LocationId, locationId);
+      return headers;
+    },
+  });
+  return fetchFromApi(...args);
+};
+
+/** A mutation that fails says so, unless the session explains it. */
+function announceFailure(api: BaseQueryApi, error: ApiError) {
+  api.dispatch(
+    toastShown({ tone: ToastTone.danger, message: messageFor(error) }),
+  );
+}
 
 const urlOf = (args: string | FetchArgs) =>
   typeof args === 'string' ? args : args.url;
@@ -131,6 +150,7 @@ async function refreshOnce(
 ): Promise<RefreshOutcome> {
   const refreshToken = selectRefreshToken(api.getState() as SessionRootState);
   if (!refreshToken) return RefreshOutcome.Expired;
+  if ((await loadApiBaseUrl()).error) return RefreshOutcome.Unavailable;
 
   const stored = loadTokens();
   if (stored && stored.refresh.token !== refreshToken) {
@@ -217,6 +237,12 @@ export const baseQuery: BaseQueryFn<
   ApiMeta
 > = async (args, api, extraOptions = {}) => {
   const isAnnounced = api.type === 'mutation' && !extraOptions.quiet;
+  // A deployed build asks the Worker for the API's address the first time.
+  const { error: unreachable } = await loadApiBaseUrl();
+  if (unreachable) {
+    if (isAnnounced) announceFailure(api, unreachable);
+    return { error: unreachable };
+  }
   const state = () => api.getState() as SessionRootState;
   const sentWith = selectRequestScope(state()).accessToken;
   let result = await rawBaseQuery(args, api, extraOptions);
@@ -256,9 +282,7 @@ export const baseQuery: BaseQueryFn<
       api.dispatch(membershipLost(practiceId));
     }
     if (isAnnounced && !NOT_TOASTED.includes(error.code)) {
-      api.dispatch(
-        toastShown({ tone: ToastTone.danger, message: messageFor(error) }),
-      );
+      announceFailure(api, error);
     }
     return { error, meta: result.meta };
   }
