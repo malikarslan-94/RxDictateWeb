@@ -93,12 +93,13 @@ export type LogFilter = (typeof LogFilter)[keyof typeof LogFilter];
 
 /**
  * An earlier prescription read back on screen: the whole page with both
- * languages, not this computer's printer settings.
+ * languages, not this computer's printer settings. Its top margin is the one a
+ * new computer prints with and the phone shows, so it takes the same pages.
  */
 export const PAST_RX_PRINT_OPTIONS: PrintOptions = {
   header: 'letterhead',
   language: 'en_ur',
-  topMarginMm: 0,
+  topMarginMm: 10,
   copies: 1,
 };
 

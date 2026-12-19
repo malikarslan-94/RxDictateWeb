@@ -19,7 +19,7 @@ import { useGetVisitVitalsQuery } from '@/features/vitals';
 import { useCan } from '@/hooks/useCan';
 import { messageFor, toApiError } from '@/lib/api';
 import { saveFile } from '@/lib/files';
-import { pageToPdf } from '@/lib/pdf';
+import { pagesToPdf } from '@/lib/pdf';
 import { ToastTone, toastShown } from '@/lib/toast';
 import { useAppDispatch } from '@/store/hooks';
 import { fileSafeName } from '@/utils/text';
@@ -28,17 +28,17 @@ import { WHATSAPP_URL } from '../constants';
 import { printingCopy } from '../copy';
 
 /**
- * One prescription as the page it prints, and the ways out of the browser:
+ * One prescription as the pages it prints, and the ways out of the browser:
  * the printer, the PDF, WhatsApp. An approved prescription prints its frozen
  * letterhead, which is all an assistant may read; a draft reads the clinic.
- * The PDF is the page itself, saved to the computer; WhatsApp sends the
+ * The PDF is those same pages, saved to the computer; WhatsApp sends the
  * server's copy, since a link is all it can carry.
  */
 export function usePrintout(prescriptionId: string | null) {
   const dispatch = useAppDispatch();
   const canReadPractice = useCan(Action['practice.read']);
   const canReadLocations = useCan(Action['location.read']);
-  const pageRef = useRef<HTMLElement>(null);
+  const pagesRef = useRef<HTMLDivElement>(null);
   const [isSavingPdf, setIsSavingPdf] = useState(false);
   const rx = useGetPrescriptionQuery(prescriptionId ?? skipToken);
   const patient = useGetPatientQuery(rx.data?.patientId ?? skipToken);
@@ -55,11 +55,11 @@ export function usePrintout(prescriptionId: string | null) {
   const failure = rx.error ?? patient.error ?? pdfError;
 
   const savePdf = async () => {
-    const page = pageRef.current;
-    if (!page || !rx.data || isSavingPdf) return;
+    const pages = [...(pagesRef.current?.querySelectorAll('article') ?? [])];
+    if (pages.length === 0 || !rx.data || isSavingPdf) return;
     setIsSavingPdf(true);
     try {
-      const pdf = await pageToPdf(page, A4_MM);
+      const pdf = await pagesToPdf(pages, A4_MM);
       const name = printingCopy.actions.pdfFileName(
         rx.data.number ?? '',
         patient.data?.name ?? '',
@@ -112,8 +112,8 @@ export function usePrintout(prescriptionId: string | null) {
     error: failure ? messageFor(toApiError(failure)) : undefined,
     /** The page's print-only copy is in the document; the browser does the rest. */
     print: () => window.print(),
-    /** Goes on the print-only page (`PrintDocument`), which "PDF" saves. */
-    pageRef,
+    /** Goes on the print-only pages (`PrintDocument`), which "PDF" saves. */
+    pagesRef,
     /** A draft is never saved as a file anyone could mistake for a prescription. */
     canSavePdf: rx.data?.status === RxStatus.approved,
     savePdf,

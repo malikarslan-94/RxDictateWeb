@@ -13,12 +13,16 @@ export type ImagePdfPage = {
   heightMm: number;
 };
 
+/** The catalog and the page list come first, then each page's own objects. */
+const FIRST_PAGE_OBJECT = 3;
+/** A page, its image, and the one line that draws it. */
+const OBJECTS_PER_PAGE = 3;
+
 /**
- * A one-page PDF whose page is the JPEG, edge to edge. Hand-written because
- * the file is five objects: catalog, page list, page, image and the one line
- * that draws it.
+ * A PDF whose every page is a JPEG, edge to edge. Hand-written because the
+ * file is so few objects: a catalog, the page list, and three for each page.
  */
-export function imagePdf(page: ImagePdfPage): Blob {
+export function imagePdf(pages: ImagePdfPage[]): Blob {
   const encoder = new TextEncoder();
   const chunks: Uint8Array<ArrayBuffer>[] = [];
   const offsets: number[] = [];
@@ -36,26 +40,35 @@ export function imagePdf(page: ImagePdfPage): Blob {
     push('\nendobj\n');
   };
 
-  const width = (page.widthMm * PT_PER_MM).toFixed(2);
-  const height = (page.heightMm * PT_PER_MM).toFixed(2);
-  const draw = `q ${width} 0 0 ${height} 0 0 cm /Page Do Q`;
+  const pageObject = (index: number) =>
+    FIRST_PAGE_OBJECT + index * OBJECTS_PER_PAGE;
+  const kids = pages.map((_, index) => `${pageObject(index)} 0 R`).join(' ');
 
   push('%PDF-1.4\n');
   push(BINARY_MARK);
   object(['<< /Type /Catalog /Pages 2 0 R >>']);
-  object(['<< /Type /Pages /Kids [3 0 R] /Count 1 >>']);
-  object([
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${width} ${height}] ` +
-      '/Resources << /XObject << /Page 4 0 R >> >> /Contents 5 0 R >>',
-  ]);
-  object([
-    `<< /Type /XObject /Subtype /Image /Width ${page.widthPx} ` +
-      `/Height ${page.heightPx} /ColorSpace /DeviceRGB /BitsPerComponent 8 ` +
-      `/Filter /DCTDecode /Length ${page.jpeg.length} >>\nstream\n`,
-    page.jpeg,
-    '\nendstream',
-  ]);
-  object([`<< /Length ${draw.length} >>\nstream\n${draw}\nendstream`]);
+  object([`<< /Type /Pages /Kids [${kids}] /Count ${pages.length} >>`]);
+  pages.forEach((page, index) => {
+    const image = pageObject(index) + 1;
+    const contents = image + 1;
+    const width = (page.widthMm * PT_PER_MM).toFixed(2);
+    const height = (page.heightMm * PT_PER_MM).toFixed(2);
+    const draw = `q ${width} 0 0 ${height} 0 0 cm /Page Do Q`;
+
+    object([
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${width} ${height}] ` +
+        `/Resources << /XObject << /Page ${image} 0 R >> >> ` +
+        `/Contents ${contents} 0 R >>`,
+    ]);
+    object([
+      `<< /Type /XObject /Subtype /Image /Width ${page.widthPx} ` +
+        `/Height ${page.heightPx} /ColorSpace /DeviceRGB /BitsPerComponent 8 ` +
+        `/Filter /DCTDecode /Length ${page.jpeg.length} >>\nstream\n`,
+      page.jpeg,
+      '\nendstream',
+    ]);
+    object([`<< /Length ${draw.length} >>\nstream\n${draw}\nendstream`]);
+  });
 
   // Each cross-reference line is exactly 20 bytes, as the format requires.
   const table = offsets

@@ -1,26 +1,32 @@
 import type { Ref } from 'react';
 
 import { printCopy } from '@/constants/printCopy';
-import type { PrintOptions, Printout } from '@/types/printout';
+import type { PrintOptions, PrintoutPage } from '@/types/printout';
 
 import { PrintLetterhead } from './PrintLetterhead';
 import { PrintRx } from './PrintRx';
 import { PrintSidebar } from './PrintSidebar';
 
 export type PrintPageProps = {
-  printout: Printout;
+  page: PrintoutPage;
   options: PrintOptions;
-  /** The page itself, for saving it as a PDF. */
+  /** The page itself, for measuring it. */
   ref?: Ref<HTMLElement>;
 };
 
 /**
- * One A4 prescription, laid out like the server's PDF: letterhead, patient
- * bar, the left column of findings, the Rx, and the signature. The same page
- * is shown on screen (scaled by PrintPreview) and sent to the printer.
+ * One A4 sheet of a prescription, laid out like the server's PDF: letterhead,
+ * patient bar, the left column of findings, the Rx, and the signature. All but
+ * the findings and the Rx is on every sheet, so a loose one still says whose
+ * it is and can be checked. The same page is shown on screen (scaled by
+ * PrintPreview) and sent to the printer.
  */
-export function PrintPage({ printout, options, ref }: PrintPageProps) {
+export function PrintPage({ page, options, ref }: PrintPageProps) {
+  const { printout } = page;
   const { patient } = printout;
+  const status = printout.isDraft
+    ? printCopy.notYetValid
+    : printCopy.approvedElectronically;
   const isPreprinted = options.header === 'preprinted';
 
   return (
@@ -59,9 +65,10 @@ export function PrintPage({ printout, options, ref }: PrintPageProps) {
         </p>
       ) : null}
 
-      <div className="mt-2 flex flex-1 border-t border-paper-line">
-        <PrintSidebar printout={printout} />
-        <PrintRx printout={printout} showUrdu={options.language === 'en_ur'} />
+      {/* Never taller than the sheet leaves it, or the footer would go. */}
+      <div className="mt-2 flex min-h-0 flex-1 border-t border-paper-line">
+        <PrintSidebar page={page} />
+        <PrintRx page={page} showUrdu={options.language === 'en_ur'} />
       </div>
 
       <footer className="flex items-end justify-between border-t border-paper-line pt-3">
@@ -88,9 +95,9 @@ export function PrintPage({ printout, options, ref }: PrintPageProps) {
               </p>
             ) : null}
             <p className="text-print-small text-paper-muted">
-              {printout.isDraft
-                ? printCopy.notYetValid
-                : printCopy.approvedElectronically}
+              {page.count > 1
+                ? printCopy.pageOf(status, page.number, page.count)
+                : status}
             </p>
           </div>
         </div>

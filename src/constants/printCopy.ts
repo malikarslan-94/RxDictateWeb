@@ -55,6 +55,9 @@ export const printCopy = {
   approvedElectronically: 'Approved electronically by the doctor',
   issued: 'Issued electronically · approved by doctor',
   notYetValid: 'Not valid until the doctor approves it',
+  /** After how it was issued, when there's more than one page. */
+  pageOf: (status: string, page: number, count: number) =>
+    `${status} · Page ${page} of ${count}`,
   signature: 'Signature',
   notValid: 'Not valid for medico-legal purposes',
   emergency: (phone: string) => `Emergency: ${phone}`,

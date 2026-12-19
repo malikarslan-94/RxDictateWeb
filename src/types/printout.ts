@@ -41,6 +41,16 @@ export type Printout = {
   signedBy: string;
 };
 
+/** One sheet of a printout: its share of the lines, and all the rest. */
+export type PrintoutPage = {
+  printout: Printout;
+  /** 1 for the first. */
+  number: number;
+  count: number;
+  /** How many of these are on earlier pages, so the numbering carries on. */
+  before: { medicines: number; diagnosis: number };
+};
+
 /** How this computer prints: its own settings, kept in the browser. */
 export type PrintOptions = {
   /** `preprinted` leaves the top blank for the clinic's own pads. */

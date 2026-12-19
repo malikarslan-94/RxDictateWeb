@@ -1,10 +1,11 @@
 import { drawPage } from './drawPage';
 import type { PageSizeMm } from './drawPage';
 import { imagePdf } from './imagePdf';
+import type { ImagePdfPage } from './imagePdf';
 
 export type { PageSizeMm } from './drawPage';
 
-/** About 290 dpi: print-sharp text, and a file of a few hundred KB. */
+/** About 290 dpi: print-sharp text, and a few hundred KB a page. */
 const RENDER_SCALE = 3;
 const JPEG_QUALITY = 0.92;
 
@@ -20,21 +21,25 @@ function toJpeg(canvas: HTMLCanvasElement): Promise<Blob> {
 }
 
 /**
- * `page` as a one-page PDF of `size`, drawn in the browser, so the file is
- * the page the user sees: its margins, its fonts, this computer's settings.
- * Fails if the browser won't draw it (an older Safari refuses).
+ * `pages` as a PDF whose every page is `size`, drawn in the browser, so the
+ * file is the pages the user sees: their margins, their fonts, this computer's
+ * settings. Fails if the browser won't draw them (an older Safari refuses).
  */
-export async function pageToPdf(
-  page: HTMLElement,
+export async function pagesToPdf(
+  pages: HTMLElement[],
   size: PageSizeMm,
 ): Promise<Blob> {
-  const canvas = await drawPage(page, size, RENDER_SCALE);
-  const jpeg = new Uint8Array(await (await toJpeg(canvas)).arrayBuffer());
-  return imagePdf({
-    jpeg,
-    widthPx: canvas.width,
-    heightPx: canvas.height,
-    widthMm: size.width,
-    heightMm: size.height,
-  });
+  const images: ImagePdfPage[] = [];
+  // One at a time: a drawn page takes tens of megabytes until it's a JPEG.
+  for (const page of pages) {
+    const canvas = await drawPage(page, size, RENDER_SCALE);
+    images.push({
+      jpeg: new Uint8Array(await (await toJpeg(canvas)).arrayBuffer()),
+      widthPx: canvas.width,
+      heightPx: canvas.height,
+      widthMm: size.width,
+      heightMm: size.height,
+    });
+  }
+  return imagePdf(images);
 }

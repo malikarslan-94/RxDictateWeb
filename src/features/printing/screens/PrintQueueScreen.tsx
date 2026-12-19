@@ -102,7 +102,7 @@ export function PrintQueueScreen() {
         <PrintDocument
           printout={printout.printout}
           options={queue.settings.options}
-          pageRef={printout.pageRef}
+          pagesRef={printout.pagesRef}
         />
       ) : null}
     </div>
