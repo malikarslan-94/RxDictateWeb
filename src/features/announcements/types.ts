@@ -1,6 +1,7 @@
 import type {
   AnnouncementCta,
   AnnouncementKind,
+  AnnouncementPersonView,
   AnnouncementReachRow,
   AnnouncementRegistrationView,
   AnnouncementSlotView,
@@ -58,6 +59,8 @@ export type EditorForm = Pick<
   sponsorPlaceholder: string;
   /** Null when RxDictate chooses where it shows. */
   placementOptions: AnnouncementFormState['placementOptions'] | null;
+  /** "See who" for the console; null on a company's form, which never names people. */
+  audienceList: AnnouncementFormState['audienceList'] | null;
 };
 
 /** A clinic member in the console: their name, and where they work. */
@@ -74,6 +77,21 @@ export type ReachLine = {
   clicks: number;
   dismissed: number;
   lastShown: string;
+};
+
+/** Everyone an audience reaches now, a page at a time. */
+export type AudiencePeoplePage = {
+  items: AnnouncementPersonView[];
+  total: number;
+};
+
+/** One line of "who's in this group". */
+export type AudienceLine = {
+  id: string;
+  name: string;
+  detail: string | null;
+  roles: string;
+  phone: string;
 };
 
 /** One person's record of one announcement, on the console's list when filtered by them. */

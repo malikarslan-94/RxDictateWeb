@@ -180,6 +180,7 @@ export const announcementsCopy = {
     reach: (count: number) =>
       count === 1 ? 'Reaches 1 person now' : `Reaches ${count} people now`,
     counting: 'Counting…',
+    seeWho: 'See who',
     preview: 'Preview',
     save: 'Save draft',
     unsaved: 'Unsaved changes',
@@ -207,6 +208,23 @@ export const announcementsCopy = {
     gone: 'Someone no longer in any clinic',
     remove: (name: string) => `Remove ${name}`,
     full: 'That’s as many people as one announcement can name.',
+  },
+  /** "See who": everyone the audience being edited reaches now. */
+  audiencePeople: {
+    title: 'Who’s in this group',
+    note: 'Everyone it reaches now, by name. Only RxDictate sees this, never the company.',
+    empty: 'Nobody is in this group right now.',
+    close: 'Close',
+    columns: {
+      person: 'Person',
+      role: 'Role',
+      phone: 'Phone',
+    },
+    roles: {
+      doctor: 'Doctor',
+      pa: 'Assistant',
+      medicineManager: 'Medicine manager',
+    },
   },
   reach: {
     title: 'Who it reached',

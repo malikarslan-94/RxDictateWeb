@@ -103,7 +103,8 @@ export function useCompanyAnnouncementForm({
     roleOptions: optionsOf(Object.values(AudienceRole), copy.roles),
     specialtyOptions: optionsOf(SPECIALTIES, SPECIALTY_LABELS),
     provinceOptions: optionsOf(PROVINCES, PROVINCE_LABELS),
-    reach,
+    reach: reach.line,
+    audienceList: null,
     pickedOutNote: null,
   };
 

@@ -7,7 +7,7 @@ import { formatPrintDate } from '@/utils/date';
 import { formatE164 } from '@/utils/phone';
 
 import { announcementsCopy } from './copy';
-import type { PersonMark, PersonRow, ReachLine } from './types';
+import type { AudienceLine, PersonMark, PersonRow, ReachLine } from './types';
 
 const copy = announcementsCopy.person;
 
@@ -28,6 +28,19 @@ export function toPersonRow(person: AnnouncementPersonView): PersonRow {
     detail:
       [whereOf(person), formatE164(person.phone)].filter(Boolean).join(' · ') ||
       null,
+  };
+}
+
+/** One person an audience reaches now: who they are, where, and in what role. */
+export function toAudienceLine(person: AnnouncementPersonView): AudienceLine {
+  return {
+    id: person.id,
+    name: person.name,
+    detail: whereOf(person),
+    roles: person.roles
+      .map((role) => announcementsCopy.audiencePeople.roles[role])
+      .join(', '),
+    phone: formatE164(person.phone),
   };
 }
 

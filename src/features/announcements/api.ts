@@ -26,6 +26,7 @@ import type {
   AnnouncementView,
   AudienceCountBody,
   AudienceCountView,
+  AudiencePeopleBody,
   CompanyProductView,
   CreateAnnouncementBody,
   CreateAnnouncementImageBody,
@@ -40,6 +41,7 @@ import { announcementsCopy } from './copy';
 import type {
   AnnouncementPage,
   AnnouncementSearch,
+  AudiencePeoplePage,
   OwnProductSearch,
   ReachPage,
   ReachSearch,
@@ -185,6 +187,19 @@ export const announcementsApi = baseApi.injectEndpoints({
       }),
       rawResponseSchema: audienceCountViewSchema,
     }),
+    /** Who an audience reaches now, by name: a POST, as the count is. */
+    listAudiencePeople: build.query<AudiencePeoplePage, AudiencePeopleBody>({
+      query: (body) => ({
+        url: '/announcements/audience-people',
+        method: 'POST',
+        body,
+      }),
+      rawResponseSchema: z.array(announcementPersonViewSchema),
+      transformResponse: (items: AnnouncementPersonView[], meta) => ({
+        items,
+        total: totalOf(meta, items.length),
+      }),
+    }),
     /** The national catalog for a product announcement, whatever any clinic's lists say. */
     searchAnnouncementProducts: build.query<
       AnnouncementProductView[],
@@ -267,6 +282,7 @@ export const {
   useWithdrawAnnouncementMutation,
   useCreateAnnouncementImageMutation,
   useCountAudienceQuery,
+  useListAudiencePeopleQuery,
   useSearchAnnouncementProductsQuery,
   useSearchOwnProductsQuery,
   useSearchPeopleQuery,

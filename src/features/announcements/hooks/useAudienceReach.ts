@@ -12,7 +12,10 @@ import type { AnnouncementForm } from '../schemas';
 
 const copy = announcementsCopy.editor;
 
-/** How many people the audience being edited reaches now, counted as it changes. */
+/**
+ * How many people the audience being edited reaches now, counted as it
+ * changes, and the audience as counted, which "See who" lists.
+ */
 export function useAudienceReach(
   control: Control<AnnouncementForm, unknown, AnnouncementForm>,
   view: AnnouncementView | null,
@@ -31,6 +34,9 @@ export function useAudienceReach(
   const audience = JSON.parse(settled) as AnnouncementAudience;
   const count = useCountAudienceQuery({ audience });
 
-  if (count.isFetching) return copy.counting;
-  return count.data ? copy.reach(count.data.users) : null;
+  let line: string | null = null;
+  if (count.isFetching) line = copy.counting;
+  else if (count.data) line = copy.reach(count.data.users);
+
+  return { line, audience, users: count.data?.users ?? 0 };
 }

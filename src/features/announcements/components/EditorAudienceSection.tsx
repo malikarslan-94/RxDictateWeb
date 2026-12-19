@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 
 import { FormChoiceChips, FormInput } from '@/components';
-import { Card } from '@/ui';
+import { Card, TextLink } from '@/ui';
 
 import { announcementsCopy } from '../copy';
 import type { EditorForm } from '../types';
+import { AudiencePeopleDialog } from './AudiencePeopleDialog';
 
 const copy = announcementsCopy.editor;
 
@@ -14,7 +15,7 @@ export type EditorAudienceSectionProps = {
   children?: ReactNode;
 };
 
-/** Who sees it, and how many people that is now. */
+/** Who sees it, how many people that is now, and for the console, who they are. */
 export function EditorAudienceSection({
   form,
   children,
@@ -27,9 +28,14 @@ export function EditorAudienceSection({
           <p className="text-meta text-ink-secondary">{copy.audienceHint}</p>
         </div>
         {form.reach ? (
-          <p className="shrink-0 text-body font-bold text-primary-strong">
-            {form.reach}
-          </p>
+          <div className="flex shrink-0 flex-col items-end gap-1">
+            <p className="text-body font-bold text-primary-strong">
+              {form.reach}
+            </p>
+            {form.audienceList?.canOpen ? (
+              <TextLink label={copy.seeWho} onClick={form.audienceList.open} />
+            ) : null}
+          </div>
         ) : null}
       </div>
       <FormChoiceChips
@@ -62,6 +68,12 @@ export function EditorAudienceSection({
       {children}
       {form.pickedOutNote ? (
         <p className="text-meta text-ink-secondary">{form.pickedOutNote}</p>
+      ) : null}
+      {form.audienceList?.isOpen ? (
+        <AudiencePeopleDialog
+          audience={form.audienceList.audience}
+          onClose={form.audienceList.close}
+        />
       ) : null}
     </Card>
   );

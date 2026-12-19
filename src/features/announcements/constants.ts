@@ -32,6 +32,8 @@ export const MAX_CHOSEN_PEOPLE = 500;
 
 /** "Who it reached", a page at a time. */
 export const REACH_PAGE_SIZE = 20;
+/** "Who's in this group", a page at a time. */
+export const AUDIENCE_PEOPLE_PAGE_SIZE = 20;
 
 /** The console's list: the announcements, or the people a sender's reached. */
 export const ListView = {
