@@ -38,8 +38,7 @@ import {
 import { announcementFormSchema } from '../schemas';
 import { optionsOf } from '../utils';
 import { useAnnouncementImage } from './useAnnouncementImage';
-import { useAudienceList } from './useAudienceList';
-import { useAudienceReach } from './useAudienceReach';
+import { useAudienceSummary } from './useAudienceSummary';
 import { usePeoplePicker } from './usePeoplePicker';
 import { useProductPicker } from './useProductPicker';
 
@@ -71,8 +70,7 @@ export function useAnnouncementForm(view: AnnouncementView | null) {
     saved: view,
     onKey: (key) => setValue('imageKey', key, { shouldDirty: true }),
   });
-  const reach = useAudienceReach(control, view);
-  const audienceList = useAudienceList(reach.audience, reach.users);
+  const audienceSummary = useAudienceSummary(control, view);
   const product = useProductPicker(control, view?.product ?? null);
   const people = usePeoplePicker(control, view);
   const chosenClinics = view?.audience.organisationIds.length ?? 0;
@@ -84,8 +82,7 @@ export function useAnnouncementForm(view: AnnouncementView | null) {
   return {
     control,
     image,
-    reach: reach.line,
-    audienceList,
+    audienceSummary,
     failure,
     isDated,
     isDirty: formState.isDirty,

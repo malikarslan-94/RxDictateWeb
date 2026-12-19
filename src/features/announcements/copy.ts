@@ -177,10 +177,6 @@ export const announcementsCopy = {
       count === 1
         ? 'Also limited to 1 chosen clinic.'
         : `Also limited to ${count} chosen clinics.`,
-    reach: (count: number) =>
-      count === 1 ? 'Reaches 1 person now' : `Reaches ${count} people now`,
-    counting: 'Counting…',
-    seeWho: 'See who',
     preview: 'Preview',
     save: 'Save draft',
     unsaved: 'Unsaved changes',
@@ -209,7 +205,26 @@ export const announcementsCopy = {
     remove: (name: string) => `Remove ${name}`,
     full: 'That’s as many people as one announcement can name.',
   },
-  /** "See who": everyone the audience being edited reaches now. */
+  /** The box at the top of "Who sees it". */
+  audienceSummary: {
+    headline: (count: number) => {
+      if (count === 0) return 'Nobody matches this yet';
+      return count === 1
+        ? '1 person will see this'
+        : `${count} people will see this`;
+    },
+    counting: 'Counting…',
+    everyone: 'Everyone in every clinic',
+    separator: ' · ',
+    chosenClinics: (count: number) =>
+      count === 1 ? '1 chosen clinic' : `${count} chosen clinics`,
+    chosenPeople: (count: number) =>
+      count === 1 ? '1 chosen doctor' : `${count} chosen doctors`,
+    twoNames: (first: string, second: string) => `${first} and ${second}`,
+    namesAndMore: (names: string, more: number) => `${names} and ${more} more`,
+    seeAll: (count: number) => (count === 1 ? 'See who' : `See all ${count}`),
+  },
+  /** "See all": everyone the audience being edited reaches now. */
   audiencePeople: {
     title: 'Who’s in this group',
     note: 'Everyone it reaches now, by name. Only RxDictate sees this, never the company.',

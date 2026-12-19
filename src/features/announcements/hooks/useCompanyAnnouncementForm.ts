@@ -34,7 +34,7 @@ import { announcementFormSchema } from '../schemas';
 import type { EditorForm } from '../types';
 import { optionsOf } from '../utils';
 import { useAnnouncementImage } from './useAnnouncementImage';
-import { useAudienceReach } from './useAudienceReach';
+import { useAudienceSummary } from './useAudienceSummary';
 import { useProductPicker } from './useProductPicker';
 
 const copy = announcementsCopy;
@@ -80,7 +80,7 @@ export function useCompanyAnnouncementForm({
       : null,
     onKey: (key) => setValue('imageKey', key, { shouldDirty: true }),
   });
-  const reach = useAudienceReach(control, null);
+  const audienceSummary = useAudienceSummary(control, null);
   const product = useProductPicker(
     control,
     announcement?.product ?? null,
@@ -103,8 +103,7 @@ export function useCompanyAnnouncementForm({
     roleOptions: optionsOf(Object.values(AudienceRole), copy.roles),
     specialtyOptions: optionsOf(SPECIALTIES, SPECIALTY_LABELS),
     provinceOptions: optionsOf(PROVINCES, PROVINCE_LABELS),
-    reach: reach.line,
-    audienceList: null,
+    audienceSummary,
     pickedOutNote: null,
   };
 

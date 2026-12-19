@@ -1,6 +1,11 @@
-/** "Imran Qureshi" -> "IQ". */
+/** "Dr. Ayesha Siddiqui" -> "Ayesha Siddiqui": a name without its title. */
+function withoutTitle(fullName: string): string {
+  return fullName.replace(/^Dr\.?\s*/i, '').trim();
+}
+
+/** "Imran Qureshi" -> "IQ", "Dr. Ayesha Khan" -> "AK". */
 export function initialsOf(name: string): string {
-  return name
+  return withoutTitle(name)
     .split(' ')
     .filter(Boolean)
     .slice(0, 2)
@@ -11,12 +16,7 @@ export function initialsOf(name: string): string {
 
 /** "Dr. Ayesha Siddiqui" -> "Ayesha". Empty when there is no name. */
 export function firstName(fullName: string): string {
-  return (
-    fullName
-      .replace(/^Dr\.?\s*/i, '')
-      .trim()
-      .split(/\s+/)[0] ?? ''
-  );
+  return withoutTitle(fullName).split(/\s+/)[0] ?? '';
 }
 
 /** "MBBS, FCPS (Medicine)" -> ["MBBS", "FCPS (Medicine)"]. */
@@ -29,11 +29,7 @@ export function splitList(text: string): string[] {
 
 /** "Dr. Ayesha Siddiqui" -> "A. Siddiqui", the typed signature on a printout. */
 export function signatureName(fullName: string): string {
-  const parts = fullName
-    .replace(/^Dr\.?\s*/i, '')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
+  const parts = withoutTitle(fullName).split(/\s+/).filter(Boolean);
   if (parts.length === 0) return '';
   if (parts.length === 1) return parts[0];
   return `${parts[0][0]}. ${parts[parts.length - 1]}`;
