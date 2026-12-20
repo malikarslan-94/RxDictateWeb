@@ -28,6 +28,9 @@ export const Routes = {
   platformCompanies: '/platform/companies',
   platformCompany: '/platform/companies/:id',
   platformTeam: '/platform/team',
+  /** The national medicine list, and loading DRAP's file into it. */
+  platformCatalog: '/platform/medicines',
+  platformCatalogImport: '/platform/medicines/import',
   platformAnnouncements: '/platform/announcements',
   platformAnnouncementNew: '/platform/announcements/new',
   platformAnnouncement: '/platform/announcements/:id',

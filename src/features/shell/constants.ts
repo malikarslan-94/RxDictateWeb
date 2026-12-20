@@ -57,6 +57,12 @@ export const PLATFORM_NAV: readonly OrgNavEntry[] = [
     action: Action['company.read'],
   },
   {
+    key: 'medicines',
+    icon: 'pill',
+    path: Routes.platformCatalog,
+    action: Action['drug.catalog.read'],
+  },
+  {
     key: 'announcements',
     icon: 'bell',
     path: Routes.platformAnnouncements,

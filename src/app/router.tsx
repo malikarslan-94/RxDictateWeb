@@ -2,6 +2,8 @@ import { Navigate, Outlet, createBrowserRouter } from 'react-router';
 
 import { Role } from '@/constants/roles';
 import {
+  CatalogImportScreen,
+  CatalogScreen,
   CompaniesScreen,
   CompanyScreen,
   PlatformHomeScreen,
@@ -112,6 +114,11 @@ export const router = createBrowserRouter([
                 element: <CompaniesScreen />,
               },
               { path: Routes.platformCompany, element: <CompanyScreen /> },
+              { path: Routes.platformCatalog, element: <CatalogScreen /> },
+              {
+                path: Routes.platformCatalogImport,
+                element: <CatalogImportScreen />,
+              },
               { path: Routes.platformTeam, element: <PlatformTeamScreen /> },
               {
                 path: Routes.platformAnnouncements,

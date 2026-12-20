@@ -1,15 +1,18 @@
-import { PROVINCE_LABELS } from '@/contract';
+import { drugStatusSchema, PROVINCE_LABELS } from '@/contract';
 import type {
   AnnouncementAllowance,
   AnnouncementAllowanceView,
   CompanyView,
   CreateCompanyBody,
+  DrugView,
 } from '@/contract';
+import { commonCopy } from '@/constants/copy';
 import { formatMonth } from '@/utils/date';
 import { toE164 } from '@/utils/phone';
 
 import { adminCopy } from './copy';
 import type { AllowanceInput, CompanyInput } from './schemas';
+import type { CatalogRow } from './types';
 
 const allowanceCopy = adminCopy.company.allowance;
 
@@ -103,4 +106,24 @@ export function placeOf(company: CompanyView): string {
   return [company.city, company.province && PROVINCE_LABELS[company.province]]
     .filter(Boolean)
     .join(', ');
+}
+
+const catalogCopy = adminCopy.catalog;
+
+/** A national row as the Medicines table shows it. */
+export function toCatalogRow(drug: DrugView): CatalogRow {
+  const isActive = drug.status !== drugStatusSchema.enum.discontinued;
+  return {
+    id: drug.id,
+    title: [drug.brand, drug.strength].filter(Boolean).join(' '),
+    composition: drug.generic,
+    form: commonCopy.medicineForms[drug.form],
+    company: drug.company,
+    registrationNo: drug.drapRegNo ?? '',
+    source: catalogCopy.sources[drug.source],
+    status: isActive
+      ? catalogCopy.statuses.active
+      : catalogCopy.statuses.discontinued,
+    isActive,
+  };
 }

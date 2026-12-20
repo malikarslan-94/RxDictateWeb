@@ -1,8 +1,8 @@
 import { PageHeader } from '@/components';
+import { CSV_ACCEPT } from '@/constants/files';
 import { Banner, Button, Card, Icon, Table, TableHead, Td, Th, Tr } from '@/ui';
 import { cx } from '@/utils/classes';
 
-import { CSV_ACCEPT } from '../constants';
 import { companyCopy } from '../copy';
 import { useCsvUpload } from '../hooks/useCsvUpload';
 

@@ -48,3 +48,8 @@ const UNSAFE_IN_FILE_NAME = /[\\/:*?"<>|]/g;
 export function fileSafeName(name: string): string {
   return name.replace(UNSAFE_IN_FILE_NAME, '').replace(/\s+/g, ' ').trim();
 }
+
+/** 1450 -> "1,450". */
+export function formatCount(count: number): string {
+  return count.toLocaleString('en-US');
+}
