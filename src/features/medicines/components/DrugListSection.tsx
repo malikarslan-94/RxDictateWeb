@@ -7,6 +7,7 @@ import { useDrugList } from '../hooks/useDrugList';
 import { AddMedicineDialog } from './AddMedicineDialog';
 import { DrugListRowView } from './DrugListRowView';
 import { MedicineFormDialog } from './MedicineFormDialog';
+import { UploadMedicinesDialog } from './UploadMedicinesDialog';
 
 const copy = medicinesCopy.lists;
 
@@ -30,11 +31,21 @@ export function DrugListSection({ owner }: DrugListSectionProps) {
           aria-label={copy.search}
           containerClassName="w-80"
         />
-        <Button
-          label={copy.add}
-          icon={<Icon name="plus" className="size-4" />}
-          onClick={list.openAdd}
-        />
+        <div className="flex gap-3">
+          {list.canUpload ? (
+            <Button
+              label={copy.upload}
+              variant="secondary"
+              icon={<Icon name="upload" className="size-4" />}
+              onClick={list.openUpload}
+            />
+          ) : null}
+          <Button
+            label={copy.add}
+            icon={<Icon name="plus" className="size-4" />}
+            onClick={list.openAdd}
+          />
+        </div>
       </div>
 
       {list.rows.length > 0 ? (
@@ -104,6 +115,9 @@ export function DrugListSection({ owner }: DrugListSectionProps) {
           name={dialog.name}
           onClose={list.closeDialog}
         />
+      ) : null}
+      {dialog?.kind === 'upload' ? (
+        <UploadMedicinesDialog onClose={list.closeDialog} />
       ) : null}
       {dialog?.kind === 'edit' ? (
         <MedicineFormDialog

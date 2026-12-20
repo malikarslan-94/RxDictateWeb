@@ -26,4 +26,12 @@ export type DrugListRow = {
 export type MedicineDialog =
   | { kind: 'add' }
   | { kind: 'own'; name: string }
-  | { kind: 'edit'; drug: DrugView };
+  | { kind: 'edit'; drug: DrugView }
+  | { kind: 'upload' };
+
+/** A line of an uploaded file that was or will be skipped, and what to fix. */
+export type SkippedMedicine = {
+  line: number;
+  medicine: string;
+  problems: string[];
+};

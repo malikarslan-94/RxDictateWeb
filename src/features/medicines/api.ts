@@ -1,12 +1,16 @@
 import { z } from 'zod';
 
 import {
+  clinicCsvCheckViewSchema,
+  clinicCsvLoadViewSchema,
   drugListItemViewSchema,
   drugSuggestionSchema,
   drugViewSchema,
   submissionViewSchema,
 } from '@/contract';
 import type {
+  ClinicCsvCheckView,
+  ClinicCsvLoadView,
   createDrugBodySchema,
   DrugListItemView,
   DrugSuggestion,
@@ -121,6 +125,27 @@ export const medicinesApi = baseApi.injectEndpoints({
       rawResponseSchema: submissionViewSchema,
       invalidatesTags: [ApiTag.Medicine, ApiTag.Submission],
     }),
+    /** What a CSV would add to the clinic's list. Changes nothing, so it says nothing. */
+    checkClinicCsv: build.mutation<ClinicCsvCheckView, string>({
+      extraOptions: { quiet: true },
+      query: (csv) => ({
+        url: '/drug-lists/clinic/csv/check',
+        method: 'POST',
+        body: { csv },
+      }),
+      rawResponseSchema: clinicCsvCheckViewSchema,
+    }),
+    /** The CSV's good rows onto the clinic's list; the rest come back with why. */
+    loadClinicCsv: build.mutation<ClinicCsvLoadView, string>({
+      extraOptions: { success: toast.uploaded },
+      query: (csv) => ({
+        url: '/drug-lists/clinic/csv',
+        method: 'POST',
+        body: { csv },
+      }),
+      rawResponseSchema: clinicCsvLoadViewSchema,
+      invalidatesTags: [ApiTag.Medicine],
+    }),
   }),
 });
 
@@ -132,4 +157,6 @@ export const {
   useRemoveDrugListItemMutation,
   useCreateDrugMutation,
   useUpdateDrugMutation,
+  useCheckClinicCsvMutation,
+  useLoadClinicCsvMutation,
 } = medicinesApi;

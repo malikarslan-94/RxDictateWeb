@@ -40,6 +40,9 @@ export function useDrugList(owner: DrugListOwner) {
   // Only the clinic's own items go to the national catalog.
   const canPropose =
     useCan(Action['drug.propose']) && owner === DrugListOwner.clinic;
+  // A file goes only onto the clinic's list, and only on the web.
+  const canUpload =
+    useCan(Action['drugList.clinic.manage']) && owner === DrugListOwner.clinic;
 
   const rows = (list.data?.items ?? []).map(toListRow);
   const total = list.data?.total ?? 0;
@@ -81,6 +84,8 @@ export function useDrugList(owner: DrugListOwner) {
       row.proposal && resubmit({ id: row.proposal.id, body: {} }),
     dialog,
     openAdd: () => setDialog({ kind: 'add' }),
+    canUpload,
+    openUpload: () => setDialog({ kind: 'upload' }),
     openOwn: (name: string) => setDialog({ kind: 'own', name }),
     openEdit: (row: DrugListRow) => setDialog({ kind: 'edit', drug: row.drug }),
     closeDialog: () => setDialog(null),

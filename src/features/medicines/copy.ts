@@ -6,6 +6,7 @@ export const medicinesCopy = {
     created: 'Medicine added',
     saved: 'Medicine saved',
     proposed: 'Sent to RxDictate for review',
+    uploaded: "Medicines added to the clinic's list",
   },
   title: 'Medicines',
   meta: "Your clinic's list, and what its doctors are suggested",
@@ -45,6 +46,7 @@ export const medicinesCopy = {
         'Every doctor at your clinic gets these in “my list” suggestions.',
     },
     add: 'Add medicine',
+    upload: 'Upload CSV',
     search: 'Search this list',
     empty: {
       me: 'Nothing on your list yet.',
@@ -99,6 +101,37 @@ export const medicinesCopy = {
     save: 'Save changes',
     cancel: 'Cancel',
     brandRequired: 'Enter the brand name',
+  },
+  /** Many medicines at once onto the clinic's list. */
+  upload: {
+    title: "Upload medicines to the clinic's list",
+    description:
+      'The file is checked first. A line with a problem is skipped and says why; the rest are added.',
+    columns: (names: readonly string[], max: string) =>
+      `Columns, in any order: ${names.join(', ')}. Only brand is required. Up to ${max} rows per file.`,
+    choose: 'Choose file',
+    chooseAnother: 'Choose another file',
+    tooLarge: 'This file is too large. Split it into smaller files.',
+    emptyFile: 'This file is empty.',
+    check: 'Check file',
+    add: (count: number) =>
+      count === 1 ? 'Add 1 medicine' : `Add ${count} medicines`,
+    counts: (counts: {
+      new: string;
+      reuse: string;
+      onList: string;
+      skipped: string;
+    }) =>
+      `${counts.new} new · ${counts.reuse} found in the catalog · ${counts.onList} already on the list · ${counts.skipped} skipped`,
+    done: (counts: { added: string; onList: string; skipped: string }) =>
+      `${counts.added} added · ${counts.onList} already on the list · ${counts.skipped} skipped`,
+    nothingToAdd: "Nothing in this file is new to the clinic's list.",
+    willSkip: 'These lines will be skipped',
+    wereSkipped: 'These lines were skipped. Fix them and upload them again.',
+    noName: 'No name',
+    table: { line: 'Line', medicine: 'Medicine', problem: 'What to fix' },
+    cancel: 'Cancel',
+    close: 'Done',
   },
   /** The quick medicine line on a prescription. */
   quick: {
