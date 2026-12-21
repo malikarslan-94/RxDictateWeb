@@ -33,7 +33,7 @@ export function LocationsSettingsScreen() {
         error={page.error}
         onRetry={page.retry}
       />
-      <div className="grid grid-cols-2 gap-5">
+      <div className="grid gap-5 xl:grid-cols-2">
         {page.cards.map((card) => (
           <LocationCard key={card.id} location={card} />
         ))}

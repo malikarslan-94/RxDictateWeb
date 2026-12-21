@@ -21,8 +21,11 @@ const copy = rxCopy.workspace;
 /**
  * The doctor's workspace for one patient: today's list on the left, the
  * prescription in the middle, and what was dictated beside it to check.
- * The patient and the Approve bar stay put; only the prescription scrolls.
- * Moving to the next patient never leaves the page.
+ * The patient card stays at the top and the Approve bar along the bottom;
+ * only the prescription scrolls between them. Moving to the next patient
+ * never leaves the page. In a narrower window the list folds away (Today and
+ * Ctrl ↓ still move on), and then the dictation comes into the page: the mic
+ * over the prescription, what was said under it.
  */
 export function ConsultScreen() {
   const ws = useWorkspace();
@@ -32,8 +35,10 @@ export function ConsultScreen() {
     <div className="flex h-full">
       <WorkspaceQueue queue={ws.queue} />
 
-      <main className="flex min-w-0 flex-1 flex-col">
-        <div className="flex shrink-0 flex-col gap-4 border-b border-border px-8 pt-6 pb-4">
+      {/* On a phone the whole page scrolls, the patient card with it; from a
+          tablet up only the prescription does. */}
+      <main className="flex min-w-0 flex-1 flex-col overflow-y-auto md:overflow-visible">
+        <div className="flex shrink-0 flex-col gap-4 px-4 pt-5 pb-1 md:px-8 md:pt-6">
           {patient.name ? (
             <PatientHeader
               name={patient.name}
@@ -52,20 +57,6 @@ export function ConsultScreen() {
             <StateMessage isLoading={patient.isLoading} error={patient.error} />
           )}
 
-          <RxStatusBar
-            isDraft={rx.isDraft}
-            status={ws.status}
-            detail={ws.detail}
-            canPreview={!!rx.prescription && !rx.isEmpty}
-            onPreview={rx.openPrint}
-            previewLabel={copy.preview}
-            approveLabel={copy.approve}
-            canApprove={ws.canApprove}
-            onApprove={ws.openApprove}
-            reviseLabel={ws.reviseLabel}
-            onRevise={ws.openRevise}
-          />
-
           {ws.error ? <Banner tone="danger">{ws.error}</Banner> : null}
           {dictation.workingNote ? (
             <Banner tone="info" icon="mic">
@@ -74,7 +65,10 @@ export function ConsultScreen() {
           ) : null}
         </div>
 
-        <div className="relative flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-8 py-6">
+        <div className="relative flex flex-col gap-5 px-4 py-5 md:min-h-0 md:flex-1 md:overflow-y-auto md:px-8 md:py-6">
+          {!ws.hasDictationColumn && rx.isDraft ? (
+            <DictationPanel dictation={dictation} />
+          ) : null}
           {rx.repeatLast || ws.openTemplates ? (
             <div className="flex flex-wrap gap-3">
               {rx.repeatLast ? (
@@ -120,13 +114,32 @@ export function ConsultScreen() {
               className="self-start"
             />
           ) : null}
+          {ws.hasDictationColumn ? null : <WhatYouSaid dictation={dictation} />}
+        </div>
+
+        <div className="sticky bottom-0 mt-auto shrink-0 border-t border-border bg-surface px-4 py-3 md:static md:px-8">
+          <RxStatusBar
+            isDraft={rx.isDraft}
+            status={ws.status}
+            detail={ws.detail}
+            canPreview={!!rx.prescription && !rx.isEmpty}
+            onPreview={rx.openPrint}
+            previewLabel={copy.preview}
+            approveLabel={copy.approve}
+            canApprove={ws.canApprove}
+            onApprove={ws.openApprove}
+            reviseLabel={ws.reviseLabel}
+            onRevise={ws.openRevise}
+          />
         </div>
       </main>
 
-      <aside className="relative flex w-panel shrink-0 flex-col gap-5 overflow-y-auto border-l border-border px-5 py-6">
-        {rx.isDraft ? <DictationPanel dictation={dictation} /> : null}
-        <WhatYouSaid dictation={dictation} />
-      </aside>
+      {ws.hasDictationColumn ? (
+        <aside className="relative flex w-panel shrink-0 flex-col gap-5 overflow-y-auto border-l border-border bg-surface px-5 py-6">
+          {rx.isDraft ? <DictationPanel dictation={dictation} /> : null}
+          <WhatYouSaid dictation={dictation} />
+        </aside>
+      ) : null}
 
       {ws.dialog === 'approve' ? (
         <ApproveDialog

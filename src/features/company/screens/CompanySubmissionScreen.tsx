@@ -14,7 +14,7 @@ export function CompanySubmissionScreen() {
   const submission = page.submission;
 
   return (
-    <div className="flex flex-col gap-6 px-8 py-8">
+    <div className="flex flex-col gap-6 page-pad">
       <PageHeader
         icon="clipboard"
         title={submission.title}

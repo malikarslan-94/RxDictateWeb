@@ -19,7 +19,7 @@ export function TemplatesScreen() {
   const page = useTemplatesPage();
 
   return (
-    <div className="flex flex-col gap-6 px-8 py-8">
+    <div className="flex flex-col gap-6 page-pad">
       <PageHeader
         icon="template"
         meta={page.meta}
@@ -37,7 +37,7 @@ export function TemplatesScreen() {
         onChange={(event) => page.setText(event.target.value)}
         placeholder={copy.searchPlaceholder}
         aria-label={copy.searchPlaceholder}
-        containerClassName="w-80"
+        containerClassName="w-full sm:w-80"
       />
       {page.cards.length > 0 ? (
         <ul className="flex max-w-readable flex-col gap-3 xl:max-w-none">

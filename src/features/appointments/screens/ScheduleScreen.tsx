@@ -16,7 +16,7 @@ export function ScheduleScreen() {
   const schedule = useSchedule();
 
   return (
-    <div className="flex flex-col gap-6 px-8 py-8">
+    <div className="flex flex-col gap-6 page-pad">
       <PageHeader
         icon="calendar"
         meta={schedule.meta}
@@ -29,7 +29,8 @@ export function ScheduleScreen() {
           />
         }
       />
-      <div className="flex items-start gap-6">
+      {/* Beside the day on a laptop; under it in a narrower window. */}
+      <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-6">
           <WeekStrip
             days={schedule.days}
@@ -49,7 +50,7 @@ export function ScheduleScreen() {
             />
           )}
         </div>
-        <aside className="w-panel shrink-0 xl:w-96">
+        <aside className="xl:w-96 xl:shrink-0">
           <FollowUpsCard schedule={schedule} />
         </aside>
       </div>

@@ -11,12 +11,6 @@ import type { PastRxItem } from './types';
 
 type Medicine = PrescriptionSections['medicines'][number];
 
-/** {m:1,a:0,n:1} -> "1 + 0 + 1"; {sos} -> "SOS". */
-export function formatPattern(pattern: DosePattern): string {
-  if ('sos' in pattern) return rxCopy.sos;
-  return `${pattern.m} + ${pattern.a} + ${pattern.n}`;
-}
-
 export function samePattern(a: DosePattern, b: DosePattern): boolean {
   if ('sos' in a || 'sos' in b) return 'sos' in a && 'sos' in b;
   return a.m === b.m && a.a === b.a && a.n === b.n;

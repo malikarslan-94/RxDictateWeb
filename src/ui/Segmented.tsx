@@ -30,7 +30,7 @@ export function Segmented<T extends string>({
       role="radiogroup"
       aria-label={label}
       className={cx(
-        'inline-flex gap-1 rounded-full bg-primary-soft p-1',
+        'inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-primary-soft p-1',
         fullWidth && 'flex w-full',
       )}
     >

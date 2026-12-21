@@ -33,9 +33,9 @@ export function RxStatusBar({
   onRevise,
 }: RxStatusBarProps) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center gap-3">
       <StatusChip label={status} tone={isDraft ? 'active' : 'ready'} />
-      <p className="min-w-0 flex-1 truncate text-meta text-ink-secondary">
+      <p className="min-w-0 flex-1 basis-40 truncate text-meta text-ink-secondary">
         {detail}
       </p>
       <Button
@@ -52,10 +52,10 @@ export function RxStatusBar({
             label={approveLabel}
             size="medium"
             icon={<Icon name="check" className="size-4" />}
+            trailing={<Kbd keys={HotkeyLabel.approve} inverse />}
             disabled={!canApprove}
             onClick={onApprove}
           />
-          <Kbd keys={HotkeyLabel.approve} />
         </>
       ) : onRevise && reviseLabel ? (
         <Button

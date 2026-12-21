@@ -40,7 +40,7 @@ export function AllowanceDialog({ company, onClose }: AllowanceDialogProps) {
         className="flex flex-col gap-5"
         noValidate
       >
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           <FormInput
             control={form.control}
             name="postsPerMonth"

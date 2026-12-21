@@ -7,15 +7,25 @@ import { AnnouncementActions } from './AnnouncementActions';
 import { AnnouncementMeta } from './AnnouncementMeta';
 import { RegisterDialog } from './RegisterDialog';
 
+export type AnnouncementBannerProps = {
+  /** In a side column: no picture, a tighter card. */
+  compact?: boolean;
+};
+
 /** Today's banner: the one announcement the server picks for it, if any. */
-export function AnnouncementBanner() {
+export function AnnouncementBanner({
+  compact = false,
+}: AnnouncementBannerProps) {
   const slot = useAnnouncementSlot(Placement['today.banner']);
   const entry = slot.entries[0];
   if (!entry) return null;
 
   return (
-    <Card className="flex items-start gap-5">
-      {entry.imageUrl ? (
+    <Card
+      padding={compact ? 'medium' : 'large'}
+      className={compact ? 'flex items-start gap-3' : 'flex items-start gap-5'}
+    >
+      {entry.imageUrl && !compact ? (
         <img
           src={entry.imageUrl}
           alt=""

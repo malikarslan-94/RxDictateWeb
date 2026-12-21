@@ -16,7 +16,7 @@ export function CompanyScreen() {
   const company = page.company;
 
   return (
-    <div className="flex flex-col gap-6 px-8 py-8">
+    <div className="flex flex-col gap-6 page-pad">
       <PageHeader
         icon="building"
         title={company?.name ?? ''}
@@ -43,7 +43,7 @@ export function CompanyScreen() {
                 tone={page.isSuspended ? 'overdue' : 'ready'}
               />
             </div>
-            <dl className="grid grid-cols-2 gap-4">
+            <dl className="grid gap-4 sm:grid-cols-2">
               {page.details.map((row) => (
                 <div key={row.label}>
                   <dt className="text-meta text-ink-secondary">{row.label}</dt>

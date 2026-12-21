@@ -18,10 +18,11 @@ export function PrintQueueScreen() {
   const { printout } = queue;
 
   return (
-    <div className="flex flex-col gap-6 px-8 py-8">
+    <div className="flex flex-col gap-6 page-pad">
       <PageHeader icon="printer" meta={queue.meta} title={queue.title} />
-      <div className="flex items-start gap-6">
-        <section className="flex w-56 shrink-0 flex-col gap-3">
+      {/* Side by side from 1024 up; one under the other in a narrower window. */}
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+        <section className="flex flex-col gap-3 lg:w-56 lg:shrink-0">
           <h2 className="text-section">{queue.readyTitle}</h2>
           {queue.items.length === 0 ? (
             <StateMessage isLoading={queue.isLoading} empty={queue.emptyText} />
@@ -68,7 +69,7 @@ export function PrintQueueScreen() {
           ) : null}
         </section>
 
-        <div className="min-w-0 flex-1 rounded-sheet bg-primary-soft p-8">
+        <div className="min-w-0 flex-1 rounded-sheet bg-primary-soft p-4 sm:p-8">
           {printout.printout ? (
             <div className="mx-auto max-w-a4-width">
               <PrintPreview
@@ -84,7 +85,7 @@ export function PrintQueueScreen() {
           )}
         </div>
 
-        <div className="flex w-panel shrink-0 flex-col gap-4">
+        <div className="flex flex-col gap-4 lg:w-panel lg:shrink-0">
           <PrintSettingsCard settings={queue.settings} />
           <PrintActions printout={printout} />
           {queue.markPrintedNext ? (

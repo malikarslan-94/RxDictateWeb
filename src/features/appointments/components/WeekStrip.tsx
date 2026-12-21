@@ -30,7 +30,7 @@ export function WeekStrip({
         disabled={!onPrevious}
         onClick={onPrevious}
       />
-      <ol className="grid flex-1 grid-cols-7 gap-2">
+      <ol className="grid flex-1 grid-cols-7 gap-1 sm:gap-2">
         {days.map((day) => (
           <li key={day.key}>
             <button

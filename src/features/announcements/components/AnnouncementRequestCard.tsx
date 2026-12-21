@@ -45,7 +45,7 @@ export function AnnouncementRequestCard({
     : summary.rows;
 
   return (
-    <Card className="flex items-start gap-6">
+    <Card className="flex flex-col gap-6 md:flex-row md:items-start">
       <div className="flex min-w-0 flex-1 flex-col gap-4">
         <h2 className="text-section">{copy.title}</h2>
         <dl className="flex flex-col gap-3">
@@ -57,7 +57,7 @@ export function AnnouncementRequestCard({
           ))}
         </dl>
       </div>
-      <div className="w-panel shrink-0">
+      <div className="md:w-panel md:shrink-0">
         <AnnouncementPreview item={summary.preview} />
       </div>
     </Card>

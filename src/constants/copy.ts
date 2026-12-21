@@ -16,6 +16,8 @@ export const commonCopy = {
   soon: 'Soon',
   /** Stands in for a value there isn't one of, e.g. a token off the list. */
   none: '—',
+  /** A medicine taken only when needed. */
+  sos: 'SOS',
   next: 'Next',
   previous: 'Previous',
   notifications: 'Notifications',

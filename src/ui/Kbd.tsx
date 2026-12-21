@@ -6,12 +6,15 @@ export type KbdProps = {
   inverse?: boolean;
 };
 
-/** A keyboard shortcut, e.g. "Ctrl K". */
+/**
+ * A keyboard shortcut, e.g. "Ctrl K". Not on a phone-sized screen, where
+ * there's no keyboard to press it on.
+ */
 export function Kbd({ keys, inverse = false }: KbdProps) {
   return (
     <kbd
       className={cx(
-        'inline-flex h-6 items-center rounded-xs border px-1.5 font-sans text-chip whitespace-nowrap',
+        'hidden h-6 items-center rounded-xs border px-1.5 font-sans text-chip whitespace-nowrap md:inline-flex',
         inverse
           ? 'border-console-muted bg-surface text-ink'
           : 'border-border bg-surface text-ink-secondary',

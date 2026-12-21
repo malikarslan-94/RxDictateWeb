@@ -56,7 +56,8 @@ export function AddPatientDialog({ name, onClose }: AddPatientDialogProps) {
         <div
           className={cx(
             'grid gap-6',
-            form.vitals ? 'grid-cols-2 items-start' : 'grid-cols-1',
+            // The vitals beside the details, or under them on a phone.
+            form.vitals ? 'md:grid-cols-2 md:items-start' : 'grid-cols-1',
           )}
         >
           <div className="flex flex-col gap-5">

@@ -16,15 +16,21 @@ import type { TodayRow } from '../types';
 
 const copy = todayCopy.list;
 
-/** Today's list: token, patient, when added, where they stand, and the next step. */
+/**
+ * Today's list: token, patient, why they came, when, where they stand, and the
+ * next step. Under the wide breakpoint the arrival time and the reason go
+ * under the patient's name, so the next step still fits at 1280. On a phone
+ * where they stand goes there too.
+ */
 export function TodayTable({ rows }: { rows: TodayRow[] }) {
   return (
     <Table>
       <TableHead>
         <Th className="w-16">{copy.columns.token}</Th>
         <Th>{copy.columns.patient}</Th>
-        <Th>{copy.columns.added}</Th>
-        <Th>{copy.columns.status}</Th>
+        <Th className="hidden wide:table-cell">{copy.columns.reason}</Th>
+        <Th className="hidden wide:table-cell">{copy.columns.added}</Th>
+        <Th className="hidden sm:table-cell">{copy.columns.status}</Th>
         <Th />
       </TableHead>
       <tbody>
@@ -33,7 +39,7 @@ export function TodayTable({ rows }: { rows: TodayRow[] }) {
             <Td>
               <span
                 className={cx(
-                  'flex size-10 items-center justify-center rounded-full text-body font-bold',
+                  'flex size-10 items-center justify-center rounded-sm text-body font-bold',
                   row.isCurrent
                     ? 'bg-primary text-ink-on-primary'
                     : 'bg-primary-tint text-primary-strong',
@@ -44,15 +50,32 @@ export function TodayTable({ rows }: { rows: TodayRow[] }) {
             </Td>
             <Td>
               <div className="flex items-center gap-3">
-                <Avatar name={row.name} />
-                <div>
+                <span className="hidden sm:block">
+                  <Avatar name={row.name} />
+                </span>
+                <div className="sm:whitespace-nowrap">
                   <p className="font-bold">{row.name}</p>
                   <p className="text-meta text-ink-secondary">{row.details}</p>
+                  <p className="max-w-40 truncate text-meta text-ink-secondary wide:hidden">
+                    {row.visitLine}
+                  </p>
+                  <div className="mt-1.5 sm:hidden">
+                    <StatusChip
+                      label={row.status.label}
+                      tone={row.status.tone}
+                      icon={row.status.icon}
+                    />
+                  </div>
                 </div>
               </div>
             </Td>
-            <Td className="text-ink-secondary">{row.added}</Td>
-            <Td>
+            <Td className="hidden text-ink-secondary wide:table-cell">
+              {row.reason}
+            </Td>
+            <Td className="hidden whitespace-nowrap text-ink-secondary wide:table-cell">
+              {row.added}
+            </Td>
+            <Td className="hidden sm:table-cell">
               <StatusChip
                 label={row.status.label}
                 tone={row.status.tone}

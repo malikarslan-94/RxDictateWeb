@@ -22,13 +22,13 @@ export function DrugListSection({ owner }: DrugListSectionProps) {
   return (
     <section className="flex flex-col gap-4">
       <p className="max-w-readable text-body text-ink-secondary">{list.hint}</p>
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <SearchInput
           value={list.text}
           onChange={(event) => list.setText(event.target.value)}
           placeholder={copy.search}
           aria-label={copy.search}
-          containerClassName="w-80"
+          containerClassName="w-full sm:w-80"
         />
         <Button
           label={copy.add}
@@ -41,7 +41,7 @@ export function DrugListSection({ owner }: DrugListSectionProps) {
         <Table>
           <TableHead>
             <Th>{copy.columns.medicine}</Th>
-            <Th>{copy.columns.company}</Th>
+            <Th className="hidden sm:table-cell">{copy.columns.company}</Th>
             <Th />
           </TableHead>
           <tbody>

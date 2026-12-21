@@ -70,7 +70,9 @@ export function TextSection({
 
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-group text-primary-strong uppercase">{title}</h3>
+      <h3 className="text-group text-primary-strong uppercase">
+        {rxCopy.count(title, items.length)}
+      </h3>
       {items.length === 0 && lines.editingId !== 'new' ? (
         <p className="text-meta text-ink-secondary">{copy.noneYet}</p>
       ) : null}

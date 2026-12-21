@@ -18,11 +18,11 @@ export function LocationSwitcher({ shell }: { shell: Shell }) {
           onClick={switcher.toggle}
           disabled={!shell.canOpenSwitcher}
           aria-expanded={switcher.isOpen}
-          className="flex w-full items-center gap-3 rounded-md border border-border px-3 py-2 text-left enabled:hover:border-primary"
+          className="flex w-full items-center gap-3 rounded-md border border-border bg-bg px-3 py-2 text-left enabled:hover:border-primary"
         >
           <Icon name="mapPin" className="size-5 shrink-0 text-primary" />
           <span className="min-w-0 flex-1">
-            <span className="block text-group text-ink-secondary uppercase">
+            <span className="block text-meta text-ink-secondary">
               {shellCopy.workingAt}
             </span>
             <span className="block truncate text-body font-bold">

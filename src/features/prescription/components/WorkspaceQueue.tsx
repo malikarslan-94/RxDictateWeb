@@ -14,7 +14,7 @@ export function WorkspaceQueue({ queue }: WorkspaceQueueProps) {
   return (
     <nav
       aria-label={queue.title}
-      className="flex w-queue shrink-0 flex-col border-r border-border bg-surface"
+      className="hidden w-queue shrink-0 flex-col border-r border-border bg-surface xl:flex"
     >
       <div className="flex items-center justify-between px-4 pt-5 pb-3">
         <p className="text-label">{queue.title}</p>
@@ -44,7 +44,7 @@ export function WorkspaceQueue({ queue }: WorkspaceQueueProps) {
             >
               <span
                 className={cx(
-                  'flex size-8 shrink-0 items-center justify-center rounded-full text-meta font-bold',
+                  'flex size-8 shrink-0 items-center justify-center rounded-sm text-meta font-bold',
                   item.isCurrent
                     ? 'bg-primary text-ink-on-primary'
                     : 'bg-primary-tint text-primary-strong',

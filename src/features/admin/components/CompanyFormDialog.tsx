@@ -50,7 +50,7 @@ export function CompanyFormDialog({
           label={copy.name}
           autoFocus
         />
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           <FormInput
             control={form.control}
             name="secpRegNo"
@@ -63,7 +63,7 @@ export function CompanyFormDialog({
           />
         </div>
         <FormInput control={form.control} name="address" label={copy.address} />
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           <FormSelect
             control={form.control}
             name="province"

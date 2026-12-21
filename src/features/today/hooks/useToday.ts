@@ -30,10 +30,12 @@ import { useAppSelector } from '@/store/hooks';
 import { formatClockTime, formatLongDate } from '@/utils/date';
 import { firstName } from '@/utils/text';
 
-import { WAIT_TICK_MS } from '../constants';
+import { TodayFilter, WAIT_TICK_MS } from '../constants';
 import { todayCopy } from '../copy';
 import type { TodayRow } from '../types';
-import { greetingPeriod } from '../utils';
+import { dayStats, filterFor, greetingPeriod, toTodayRow } from '../utils';
+import { useDueFollowUps } from './useDueFollowUps';
+import { useUpNext } from './useUpNext';
 
 const copy = todayCopy.list;
 
@@ -52,6 +54,8 @@ export function useToday() {
   const inbox = useInbox();
   const isLiveInterrupted = useAppSelector(selectIsLiveInterrupted);
   const [isPicking, setIsPicking] = useState(false);
+  const [filter, setFilter] = useState<TodayFilter>(TodayFilter.All);
+  const followUps = useDueFollowUps(now);
 
   const location = locations.data?.find((place) => place.id === locationId);
   const hours = location ? toLocationForm(location) : null;
@@ -80,44 +84,29 @@ export function useToday() {
       : formatClockTime(entry.statusChangedAt);
   };
 
-  const rows: TodayRow[] = [...queue].sort(inQueueOrder).map((entry) => ({
-    id: entry.id,
-    token: entry.token,
-    name: entry.name,
-    details: [entry.details, entry.mrNo].filter(Boolean).join(' · '),
-    added: formatClockTime(entry.arrivedAt),
-    status:
-      entry.status === VisitStatus.done
-        ? { label: copy.approved, tone: 'ready', icon: 'check' }
-        : entry.status === VisitStatus.with_doctor
-          ? { label: copy.draftOpen, tone: 'active', icon: 'pencil' }
-          : {
-              label: copy.waiting(waitedFor(entry)),
-              tone: 'waiting',
-              icon: 'clock',
-            },
-    action: {
-      label:
-        entry.status === VisitStatus.done
-          ? copy.view
-          : entry.status === VisitStatus.with_doctor
-            ? copy.continue
-            : copy.start,
-      kind:
-        entry.status === VisitStatus.done
-          ? 'view'
-          : entry.status === VisitStatus.with_doctor
-            ? 'continue'
-            : 'start',
-      open: () => open(entry),
-    },
-    isCurrent: entry.status === VisitStatus.with_doctor,
-  }));
+  const shown = [...queue]
+    .sort(inQueueOrder)
+    .filter(
+      (entry) =>
+        filter === TodayFilter.All || filterFor(entry.status) === filter,
+    );
+  const rows: TodayRow[] = shown.map((entry) =>
+    toTodayRow(entry, waitedFor(entry), () => open(entry)),
+  );
 
-  const next =
-    [...queue]
-      .filter((entry) => entry.status === VisitStatus.waiting)
-      .sort(inQueueOrder)[0] ?? null;
+  const waiting = [...queue]
+    .filter((entry) => entry.status === VisitStatus.waiting)
+    .sort(inQueueOrder);
+  const next = waiting[0] ?? null;
+  const longest = [...waiting].sort(
+    (a, b) => a.statusChangedAt.getTime() - b.statusChangedAt.getTime(),
+  )[0];
+  const upNext = useUpNext(next, next ? waitedFor(next) : '', () => {
+    if (next) open(next);
+  });
+  const drafts = queue.filter(
+    (entry) => entry.status === VisitStatus.with_doctor,
+  );
   const name = firstName(me.data?.name ?? '');
 
   return {
@@ -132,32 +121,42 @@ export function useToday() {
       todayCopy.greeting[greetingPeriod(now)],
       name ? todayCopy.doctorName(name) : '',
     ),
-    stats: [
-      {
-        key: 'today',
-        value: queue.length,
-        label: todayCopy.stats.today,
-        tone: 'default',
-      },
-      {
-        key: 'waiting',
-        value: counts.waiting,
-        label: todayCopy.stats.waiting,
-        tone: 'warning',
-      },
-      {
-        key: 'draft',
-        value: counts.withDoctor,
-        label: todayCopy.stats.draft,
-        tone: 'primary',
-      },
-      {
-        key: 'approved',
-        value: counts.seen,
-        label: todayCopy.stats.approved,
-        tone: 'default',
-      },
-    ] as const,
+    ...dayStats(
+      queue.length,
+      counts,
+      longest ? waitedFor(longest) : null,
+      drafts.length === 1 ? drafts[0].name : null,
+    ),
+    filter: {
+      value: filter,
+      change: setFilter,
+      options: [
+        {
+          value: TodayFilter.All,
+          label: copy.filters.all,
+          count: queue.length,
+        },
+        {
+          value: TodayFilter.Waiting,
+          label: copy.filters.waiting,
+          count: counts.waiting,
+        },
+        {
+          value: TodayFilter.Drafts,
+          label: copy.filters.drafts,
+          count: counts.withDoctor,
+        },
+        {
+          value: TodayFilter.Done,
+          label: copy.filters.done,
+          count: counts.seen,
+        },
+      ].map((option) => ({
+        value: option.value,
+        label: copy.filters.withCount(option.label, option.count),
+      })),
+    },
+    isEmpty: queue.length === 0,
     live: {
       label: isLiveInterrupted
         ? commonCopy.reconnecting
@@ -168,18 +167,8 @@ export function useToday() {
     isLoading: visits.isLoading,
     error: visits.error ? messageFor(toApiError(visits.error)) : undefined,
     retry: visits.refetch,
-    next: next
-      ? {
-          name: next.name,
-          line: [
-            next.details,
-            next.reason ? todayCopy.next.noted(next.reason, assistantName) : '',
-          ]
-            .filter(Boolean)
-            .join(' · '),
-          start: () => open(next),
-        }
-      : null,
+    next: upNext,
+    followUps,
     inbox,
     isPicking,
     openPicker: () => setIsPicking(true),

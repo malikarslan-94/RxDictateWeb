@@ -10,7 +10,9 @@ import { NotificationRow } from './NotificationRow';
 /**
  * The bell at the top right, its unread count, and the latest updates. A
  * report one of them opens is read over the page; it's drawn here because
- * every page with an inbox has the bell, Activity rows included.
+ * every page with an inbox has the bell, Activity rows included. On a phone
+ * the list is pinned under the top bar, the width of the screen, since the
+ * bell can sit anywhere in the header there.
  */
 export function NotificationsBell({ inbox }: { inbox: Inbox }) {
   return (
@@ -19,7 +21,7 @@ export function NotificationsBell({ inbox }: { inbox: Inbox }) {
         isOpen={inbox.isOpen}
         onClose={inbox.close}
         align="end"
-        className="w-96 p-4"
+        className="w-96 p-4 max-md:fixed max-md:inset-x-4 max-md:top-16 max-md:w-auto max-md:shadow-menu"
         anchor={
           <span className="relative inline-flex">
             <IconButton

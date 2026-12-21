@@ -13,7 +13,7 @@ export function UploadProductsScreen() {
   const upload = useCsvUpload();
 
   return (
-    <div className="flex flex-col gap-6 px-8 py-8">
+    <div className="flex flex-col gap-6 page-pad">
       <PageHeader icon="upload" title={copy.title} meta={copy.meta} />
       <Card className="flex max-w-4xl flex-col gap-4">
         <p className="text-body text-ink-secondary">{copy.columns}</p>

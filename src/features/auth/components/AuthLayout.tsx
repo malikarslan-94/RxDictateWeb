@@ -7,7 +7,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen bg-bg">
       <HeroPanel />
-      <main className="flex flex-1 items-center justify-center p-8">
+      <main className="flex min-w-0 flex-1 items-center justify-center p-6 sm:p-8">
         <div className="w-full max-w-md">{children}</div>
       </main>
     </div>

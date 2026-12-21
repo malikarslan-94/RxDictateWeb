@@ -34,7 +34,8 @@ export function AnnouncementEditor({ page }: AnnouncementEditorProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-start gap-6">
+      {/* The preview beside the form from 1024 up; under it in a narrower window. */}
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         <form
           id={ANNOUNCEMENT_FORM_ID}
           onSubmit={form.submit}
@@ -56,7 +57,11 @@ export function AnnouncementEditor({ page }: AnnouncementEditorProps) {
               {page.sentByNote}
             </Banner>
           ) : null}
-          <fieldset disabled={page.isReadOnly} className="flex flex-col gap-6">
+          {/* min-w-0: a fieldset is as wide as its widest row unless told otherwise. */}
+          <fieldset
+            disabled={page.isReadOnly}
+            className="flex min-w-0 flex-col gap-6"
+          >
             <EditorContentSection form={form} />
             {form.isDated ? <EditorEventSection form={form} /> : null}
             <EditorAudienceSection form={form}>
@@ -97,7 +102,7 @@ export function AnnouncementEditor({ page }: AnnouncementEditorProps) {
             {saveButton}
           </FloatingActions>
         </form>
-        <aside className="flex w-panel shrink-0 flex-col gap-6">
+        <aside className="flex flex-col gap-6 lg:w-panel lg:shrink-0">
           <AnnouncementPreview item={form.preview} />
           {view && page.showsStats ? (
             <StatsCard announcementId={view.id} />

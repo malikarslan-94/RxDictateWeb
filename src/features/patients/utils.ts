@@ -100,8 +100,9 @@ export function lastDiagnosis(summary: PatientRxSummary): string {
 }
 
 /**
- * New, a few visits, or a regular, counted by approved prescriptions. None
- * here but seen before today means seen somewhere this can't count: no tag.
+ * New or a regular, counted by approved prescriptions; a few visits gets no
+ * tag, since the count has its own column. None here but seen before today
+ * means seen somewhere this can't count: no tag either.
  */
 export function visitorTag(
   summary: PatientRxSummary,
@@ -115,6 +116,6 @@ export function visitorTag(
     return isFirstTime ? { label: copy.new, tone: 'active' } : null;
   }
   return summary.count >= REGULAR_VISITS
-    ? { label: copy.regular(summary.count), tone: 'neutral' }
-    : { label: copy.visits(summary.count), tone: 'neutral' };
+    ? { label: copy.regular, tone: 'neutral' }
+    : null;
 }

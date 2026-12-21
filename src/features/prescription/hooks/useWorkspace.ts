@@ -1,9 +1,11 @@
 import { useState } from 'react';
 
+import { MediaQuery } from '@/constants/breakpoints';
 import { Hotkeys } from '@/constants/keys';
 import { useReportsButtonLabel } from '@/features/reports';
 import { useDictation } from '@/features/voice';
 import { useHotkey } from '@/hooks/useHotkey';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useNow } from '@/hooks/useNow';
 import { formatPrintDate, formatTimeAgo } from '@/utils/date';
 
@@ -36,6 +38,7 @@ type WorkspaceDialog =
  * patient waiting.
  */
 export function useWorkspace() {
+  const hasDictationColumn = useMediaQuery(MediaQuery.laptop);
   const patient = useConsultation();
   const rx = usePrescriptionDraft({
     patientId: patient.patientId,
@@ -97,6 +100,8 @@ export function useWorkspace() {
     rx,
     editor,
     dictation,
+    /** Room for what was dictated in a column of its own; else it goes in the page. */
+    hasDictationColumn,
     queue,
     status,
     detail,

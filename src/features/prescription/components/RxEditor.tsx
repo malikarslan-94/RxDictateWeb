@@ -1,5 +1,6 @@
 import type { PrescriptionSections } from '@/contract';
 import { Card } from '@/ui';
+import { cx } from '@/utils/classes';
 
 import { EditorSection } from '../constants';
 import { rxCopy } from '../copy';
@@ -22,9 +23,10 @@ export type RxEditorProps = {
 };
 
 /**
- * The prescription itself, section by section, in print order. A template
- * (no follow-up date to count from) leaves out the complaints, which belong
- * to one patient.
+ * The prescription itself, a card per section: complaints and diagnosis side
+ * by side, the medicines across, then tests beside the follow-up, the diet,
+ * and advice. A template (no follow-up date to count from) leaves out the
+ * complaints, which belong to one patient.
  */
 export function RxEditor({
   sections,
@@ -54,13 +56,14 @@ export function RxEditor({
     />
   );
 
+  const hasComplaints = followUpFrom !== null;
   return (
-    <Card className="flex flex-col divide-y divide-border p-0">
-      {followUpFrom !== null ? (
-        <div className="p-6">{text(EditorSection.complaints)}</div>
-      ) : null}
-      <div className="p-6">{text(EditorSection.diagnosis)}</div>
-      <div className="p-6">
+    <div className="flex flex-col gap-5">
+      <div className={cx('grid gap-5', hasComplaints && 'sm:grid-cols-2')}>
+        {hasComplaints ? <Card>{text(EditorSection.complaints)}</Card> : null}
+        <Card>{text(EditorSection.diagnosis)}</Card>
+      </div>
+      <Card>
         <MedicinesSection
           medicines={sections.medicines}
           allergies={allergies}
@@ -68,21 +71,23 @@ export function RxEditor({
           isEditable={isEditable}
           highlightSpanIds={highlightSpanIds}
         />
+      </Card>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Card>{text(EditorSection.labs)}</Card>
+        <Card>
+          <FollowUpSection
+            followUp={sections.followUp}
+            editor={editor}
+            isEditable={isEditable}
+            from={followUpFrom}
+          />
+        </Card>
       </div>
-      <div className="p-6">{text(EditorSection.labs)}</div>
-      <div className="grid grid-cols-2 gap-6 p-6">
-        {text(EditorSection.dietAvoid)}
-        {text(EditorSection.dietEat)}
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Card>{text(EditorSection.dietAvoid)}</Card>
+        <Card>{text(EditorSection.dietEat)}</Card>
       </div>
-      <div className="p-6">{text(EditorSection.advice)}</div>
-      <div className="p-6">
-        <FollowUpSection
-          followUp={sections.followUp}
-          editor={editor}
-          isEditable={isEditable}
-          from={followUpFrom}
-        />
-      </div>
-    </Card>
+      <Card>{text(EditorSection.advice)}</Card>
+    </div>
   );
 }

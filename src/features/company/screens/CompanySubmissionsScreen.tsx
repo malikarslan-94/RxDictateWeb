@@ -11,7 +11,7 @@ export function CompanySubmissionsScreen() {
   const { list, open } = useCompanySubmissions();
 
   return (
-    <div className="flex flex-col gap-6 px-8 py-8">
+    <div className="flex flex-col gap-6 page-pad">
       <PageHeader icon="clipboard" title={copy.title} meta={copy.meta} />
       <SubmissionFilters list={list} />
       {list.rows.length > 0 ? (

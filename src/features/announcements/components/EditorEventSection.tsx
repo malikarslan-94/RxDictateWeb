@@ -13,7 +13,7 @@ export function EditorEventSection({ form }: EditorEventSectionProps) {
   return (
     <Card className="flex flex-col gap-4">
       <h2 className="text-section">{copy.event}</h2>
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid gap-4 sm:grid-cols-3">
         <FormDateInput
           control={form.control}
           name="eventDate"

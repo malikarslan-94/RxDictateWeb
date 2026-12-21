@@ -50,7 +50,8 @@ export function MedicineRow({
           className="size-4 text-ink-secondary"
         />
         <div className="min-w-0">
-          <p className="truncate text-body">
+          {/* Two lines before it's cut: on a 1280 screen the name has little room. */}
+          <p className="line-clamp-2 text-body">
             <strong>{medicine.name}</strong> {medicine.strength}{' '}
             {rxCopy.form[medicine.form].toLowerCase()}
           </p>

@@ -39,7 +39,7 @@ export function LocationFields({ control }: LocationFieldsProps) {
         label={copy.address}
         placeholder={copy.addressPlaceholder}
       />
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         <FormSelect
           control={control}
           name="province"
@@ -62,7 +62,7 @@ export function LocationFields({ control }: LocationFieldsProps) {
         hint={copy.phoneHint}
       />
       <FormDayPicker control={control} name="days" label={copy.days} />
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         <FormTimeInput control={control} name="opensAt" label={copy.opensAt} />
         <FormTimeInput
           control={control}

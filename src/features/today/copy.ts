@@ -14,6 +14,11 @@ export const todayCopy = {
     waiting: 'Waiting',
     draft: 'Draft open',
     approved: 'Approved',
+    seenAndLeft: (seen: number, left: number) => `${seen} seen · ${left} to go`,
+    longestWait: (wait: string) => `Longest wait ${wait}`,
+    progress: "Today's progress",
+    progressSummary: (done: number, drafts: number, waiting: number) =>
+      `${done} done · ${drafts} draft · ${waiting} waiting`,
   },
   list: {
     title: "Today's list",
@@ -22,11 +27,21 @@ export const todayCopy = {
     columns: {
       token: '#',
       patient: 'Patient',
-      added: 'Added',
+      reason: 'Reason',
+      added: 'Arrived',
       status: 'Status',
+    },
+    filters: {
+      label: "Show on today's list",
+      all: 'All',
+      waiting: 'Waiting',
+      drafts: 'Drafts',
+      done: 'Done',
+      withCount: (label: string, count: number) => `${label} ${count}`,
     },
     empty:
       'No one on today’s list yet. Add a patient, or start a prescription.',
+    emptyFilter: 'No one here right now.',
     waiting: (minutes: string) => `Waiting ${minutes}`,
     draftOpen: 'Draft open',
     approved: 'Approved',
@@ -35,11 +50,20 @@ export const todayCopy = {
     view: 'View',
   },
   next: {
-    title: 'Next waiting',
-    noted: (reason: string, assistant: string | null) =>
-      assistant ? `${reason} (noted by ${assistant})` : reason,
+    upNext: (token: number) => `Up next · Token ${token}`,
+    waited: (wait: string) => `Waiting ${wait}`,
+    allergy: (allergy: string) => `Allergy: ${allergy}`,
+    noKnownAllergies: 'No known allergies',
+    vitalsTaken: 'Vitals taken',
+    noVitals: 'No vitals yet',
     start: 'Start prescription',
     dictateAnyTime: 'Dictate any time with',
     noOne: 'No one is waiting.',
+  },
+  followUps: {
+    title: 'Follow-ups due',
+    none: 'No follow-ups due today.',
+    dueToday: 'Due today',
+    overdue: 'Overdue',
   },
 } as const;

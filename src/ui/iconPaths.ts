@@ -49,6 +49,8 @@ export const ICON_PATHS = {
     'M10 18h4',
   ],
   close: ['M6 6l12 12', 'M18 6L6 18'],
+  /** Lucide's menu: opens the menu on a phone. */
+  menu: ['M4 6h16', 'M4 12h16', 'M4 18h16'],
   search: ['M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', 'M21 21l-4.3-4.3'],
   check: ['M20 6L9 17l-5-5'],
   logOut: [

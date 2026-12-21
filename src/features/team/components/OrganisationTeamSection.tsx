@@ -24,7 +24,7 @@ export function OrganisationTeamSection() {
 
   return (
     <section className="flex flex-col gap-5">
-      <div className="flex items-start justify-between gap-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
         <p className="max-w-readable text-body text-ink-secondary">
           {copy.subtitle}
         </p>
@@ -40,8 +40,9 @@ export function OrganisationTeamSection() {
         <Table>
           <TableHead>
             <Th>{copy.columns.name}</Th>
-            <Th>{copy.columns.phone}</Th>
-            <Th>{copy.columns.role}</Th>
+            {/* A phone shows these under the name instead. */}
+            <Th className="hidden sm:table-cell">{copy.columns.phone}</Th>
+            <Th className="hidden sm:table-cell">{copy.columns.role}</Th>
             <Th />
           </TableHead>
           <tbody>
@@ -49,12 +50,21 @@ export function OrganisationTeamSection() {
               <Tr key={row.id}>
                 <Td>
                   <div className="flex items-center gap-3">
-                    <Avatar name={row.name} tone="warm" />
-                    <p className="font-bold">{row.name}</p>
+                    <span className="hidden sm:block">
+                      <Avatar name={row.name} tone="warm" />
+                    </span>
+                    <div>
+                      <p className="font-bold">{row.name}</p>
+                      <p className="text-meta text-ink-secondary sm:hidden">
+                        {[row.role, row.phone].join(' · ')}
+                      </p>
+                    </div>
                   </div>
                 </Td>
-                <Td>{row.phone}</Td>
-                <Td>{row.role}</Td>
+                <Td className="hidden whitespace-nowrap sm:table-cell">
+                  {row.phone}
+                </Td>
+                <Td className="hidden sm:table-cell">{row.role}</Td>
                 <Td className="text-right">
                   {team.canRemove ? (
                     <TextLink

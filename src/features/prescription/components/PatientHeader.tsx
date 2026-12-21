@@ -42,9 +42,10 @@ export function PatientHeader({
   const hasVitals = vitals.length > 0;
   return (
     <Card padding="none" className="overflow-hidden">
-      <div className="flex items-start gap-4 p-5">
+      {/* The buttons go under the name when there's no room beside it. */}
+      <div className="flex flex-wrap items-start gap-4 p-5">
         <Avatar name={name} size="lg" />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 grow basis-48">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <h1 className="text-title">{name}</h1>
             {allergyChip ? (

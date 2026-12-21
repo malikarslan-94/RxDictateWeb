@@ -45,8 +45,9 @@ export function ReceptionQueue({ rows }: { rows: Row[] }) {
       <TableHead>
         <Th className="w-24">{copy.columns.token}</Th>
         <Th>{copy.columns.patient}</Th>
-        <Th>{copy.columns.vitals}</Th>
-        <Th>{copy.columns.status}</Th>
+        {/* Narrower windows show these under the patient instead. */}
+        <Th className="hidden md:table-cell">{copy.columns.vitals}</Th>
+        <Th className="hidden sm:table-cell">{copy.columns.status}</Th>
         <Th />
       </TableHead>
       <tbody>
@@ -80,14 +81,27 @@ export function ReceptionQueue({ rows }: { rows: Row[] }) {
             </Td>
             <Td>
               <div className="flex items-center gap-3">
-                <Avatar name={row.name} />
+                <span className="hidden sm:block">
+                  <Avatar name={row.name} />
+                </span>
                 <div>
                   <p className="font-bold">{row.name}</p>
                   <p className="text-meta text-ink-secondary">{row.details}</p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2 md:hidden">
+                    <span className="sm:hidden">
+                      <StageChip row={row} />
+                    </span>
+                    {row.canTakeVitals ? (
+                      <VisitVitals
+                        visitId={row.id}
+                        recordedAt={row.vitalsRecordedAt}
+                      />
+                    ) : null}
+                  </div>
                 </div>
               </div>
             </Td>
-            <Td>
+            <Td className="hidden md:table-cell">
               {row.canTakeVitals ? (
                 <VisitVitals
                   visitId={row.id}
@@ -97,11 +111,11 @@ export function ReceptionQueue({ rows }: { rows: Row[] }) {
                 <span className="text-ink-secondary">{copy.none}</span>
               )}
             </Td>
-            <Td>
+            <Td className="hidden sm:table-cell">
               <StageChip row={row} />
             </Td>
             <Td className="text-right">
-              <div className="flex items-center justify-end gap-2">
+              <div className="flex flex-wrap items-center justify-end gap-2">
                 {row.print ? (
                   <Button
                     label={copy.print}

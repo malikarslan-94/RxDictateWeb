@@ -6,7 +6,7 @@ import { SettingsLayout } from '../components/SettingsLayout';
 import { settingsCopy } from '../copy';
 import { usePrintingSettings } from '../hooks/usePrintingSettings';
 
-/** This computer's print choices, beside the page they make. */
+/** This computer's print choices, beside the page they make, or above it in a narrower window. */
 export function PrintingSettingsScreen() {
   const page = usePrintingSettings();
 
@@ -15,8 +15,8 @@ export function PrintingSettingsScreen() {
       <p className="text-body text-ink-secondary">
         {settingsCopy.printing.subtitle}
       </p>
-      <div className="flex items-start gap-5">
-        <div className="w-96 shrink-0">
+      <div className="flex flex-col gap-5 xl:flex-row xl:items-start">
+        <div className="xl:w-96 xl:shrink-0">
           <PrintSettingsCard settings={page.settings} />
         </div>
         {page.printout ? (

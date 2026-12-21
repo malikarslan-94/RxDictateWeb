@@ -26,7 +26,8 @@ export function FormCheckboxGroup<
   const { field, fieldState } = useController({ control, name });
   const chosen: string[] = field.value ?? [];
   return (
-    <fieldset>
+    // min-w-0: a fieldset is as wide as its widest row unless told otherwise.
+    <fieldset className="min-w-0">
       <legend className="mb-2 text-label">{label}</legend>
       <div className="flex flex-col gap-2">
         {options.map((option) => (

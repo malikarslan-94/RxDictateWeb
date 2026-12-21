@@ -11,7 +11,7 @@ export type PageTilesProps = {
 /** The pages chosen so far: a thumbnail per photo, a tile per PDF. */
 export function PageTiles({ pages, disabled = false }: PageTilesProps) {
   return (
-    <ul className="grid grid-cols-4 gap-3">
+    <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
       {pages.map((page) => (
         <li key={page.key} className="relative">
           {page.previewUrl ? (

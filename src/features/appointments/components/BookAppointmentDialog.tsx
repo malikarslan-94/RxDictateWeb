@@ -61,7 +61,7 @@ export function BookAppointmentDialog({
           label={copy.kind}
           options={book.kindOptions}
         />
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           <FormDateInput
             control={book.control}
             name="date"

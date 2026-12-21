@@ -8,6 +8,7 @@ export const Hotkeys = {
   nextPatient: { key: 'ArrowDown', ctrl: true },
   addPatient: { key: 'n' },
   focusSearch: { key: '/' },
+  closeMenu: { key: 'Escape' },
 } as const satisfies Record<string, Hotkey>;
 
 /** How each shortcut is written in the page, e.g. "Ctrl K". */

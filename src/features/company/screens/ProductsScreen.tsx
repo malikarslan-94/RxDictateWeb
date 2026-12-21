@@ -15,7 +15,7 @@ export function ProductsScreen() {
   const dialog = page.dialog;
 
   return (
-    <div className="flex flex-col gap-6 px-8 py-8">
+    <div className="flex flex-col gap-6 page-pad">
       <PageHeader
         icon="pill"
         title={copy.products.title}
@@ -40,7 +40,7 @@ export function ProductsScreen() {
         onChange={(event) => page.setText(event.target.value)}
         placeholder={copy.products.search}
         aria-label={copy.products.search}
-        containerClassName="w-80"
+        containerClassName="w-full sm:w-80"
       />
       {page.rows.length > 0 ? (
         <Table>

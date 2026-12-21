@@ -1,5 +1,6 @@
 export const settingsCopy = {
   title: 'Settings',
+  groups: { you: 'You', clinic: 'Clinic', computer: 'This computer' },
   sections: {
     profile: 'Profile and signature',
     locations: 'Locations',
@@ -15,6 +16,10 @@ export const settingsCopy = {
     subtitle: 'Printed at the top of every prescription.',
     signature: 'Signature',
     signatureHint: 'Printed above your name on every approved prescription.',
+    preview: 'On the printout',
+    previewLive: 'Live preview',
+    previewHint:
+      "Updates as you type. The clinic's address and hours come from Locations.",
     save: 'Save',
     unsaved: 'Unsaved changes',
   },

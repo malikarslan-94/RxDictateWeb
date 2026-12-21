@@ -23,7 +23,7 @@ export function PrescriptionLogScreen() {
   const log = usePrescriptionLog();
 
   return (
-    <div className="flex flex-col gap-6 px-8 py-8">
+    <div className="flex flex-col gap-6 page-pad">
       <PageHeader icon="history" meta={log.meta} title={copy.title} />
       <div className="flex flex-wrap items-center gap-4">
         <SearchInput
@@ -31,7 +31,7 @@ export function PrescriptionLogScreen() {
           onChange={(event) => log.setText(event.target.value)}
           placeholder={copy.searchPlaceholder}
           aria-label={copy.searchPlaceholder}
-          containerClassName="w-96"
+          containerClassName="w-full sm:w-96"
         />
         <Segmented
           label={copy.filterLabel}
@@ -46,15 +46,18 @@ export function PrescriptionLogScreen() {
           <TableHead>
             <Th>{copy.columns.patient}</Th>
             <Th>{copy.columns.prescription}</Th>
-            <Th>{copy.columns.status}</Th>
-            <Th>{copy.columns.date}</Th>
+            {/* Narrower windows show these under the prescription instead. */}
+            <Th className="hidden sm:table-cell">{copy.columns.status}</Th>
+            <Th className="hidden lg:table-cell">{copy.columns.date}</Th>
           </TableHead>
           <tbody>
             {log.rows.map((row) => (
               <Tr key={row.id} onClick={row.open}>
                 <Td>
                   <div className="flex items-center gap-3">
-                    <Avatar name={row.patientName} />
+                    <span className="hidden sm:block">
+                      <Avatar name={row.patientName} />
+                    </span>
                     <div className="min-w-0">
                       <p className="font-bold">{row.patientName}</p>
                       <p className="text-meta text-ink-secondary">
@@ -68,11 +71,17 @@ export function PrescriptionLogScreen() {
                   <p className="line-clamp-1 text-meta text-ink-secondary">
                     {row.summary}
                   </p>
+                  <p className="text-meta text-ink-secondary lg:hidden">
+                    {row.date}
+                  </p>
+                  <div className="mt-1.5 sm:hidden">
+                    <RxStatusChip status={row.status} label={row.statusLabel} />
+                  </div>
                 </Td>
-                <Td>
+                <Td className="hidden sm:table-cell">
                   <RxStatusChip status={row.status} label={row.statusLabel} />
                 </Td>
-                <Td className="text-meta whitespace-nowrap text-ink-secondary">
+                <Td className="hidden text-meta whitespace-nowrap text-ink-secondary lg:table-cell">
                   {row.date}
                 </Td>
               </Tr>

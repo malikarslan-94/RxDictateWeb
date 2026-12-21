@@ -25,8 +25,9 @@ export function PastRxPane({ past, onSaveTemplate }: PastRxPaneProps) {
     );
   }
   return (
-    <div className="flex items-start gap-6">
-      <ul className="flex w-panel shrink-0 flex-col gap-2">
+    // The list beside the page, or above it on a phone.
+    <div className="flex flex-col gap-6 md:flex-row md:items-start">
+      <ul className="flex flex-col gap-2 md:w-panel md:shrink-0">
         {past.items.map((item) => (
           <li key={item.id}>
             <button
@@ -50,7 +51,7 @@ export function PastRxPane({ past, onSaveTemplate }: PastRxPaneProps) {
         ))}
       </ul>
       <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
           <Button
             label={copy.saveTemplate}
             variant="secondary"

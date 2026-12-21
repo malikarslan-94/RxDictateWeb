@@ -29,7 +29,7 @@ export function LocationCard({ location }: LocationCardProps) {
           ) : null}
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         <p className="flex items-start gap-2 text-body">
           <Icon name="clock" className="mt-0.5 size-4 text-ink-secondary" />
           {location.hours}
@@ -42,7 +42,7 @@ export function LocationCard({ location }: LocationCardProps) {
           </div>
         </div>
       </div>
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3">
         <Button
           label={copy.edit}
           variant="secondary"

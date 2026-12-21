@@ -38,7 +38,7 @@ export function SetupLayout({
   const shell = useSetupShell(step);
   return (
     <div className="min-h-screen bg-bg">
-      <header className="flex items-center justify-between bg-surface px-10 py-4">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-surface px-4 py-4 md:px-10">
         <div className="flex items-center gap-3">
           <BrandMark />
           <Wordmark />
@@ -53,8 +53,9 @@ export function SetupLayout({
         </p>
       </header>
 
-      <div className="mx-auto flex max-w-7xl gap-10 px-10 py-10">
-        <aside className="w-56 shrink-0">
+      {/* The steps beside the form from a tablet up; over it on a phone. */}
+      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 md:flex-row md:gap-10 md:px-10 md:py-10">
+        <aside className="md:w-56 md:shrink-0">
           <SetupStepper steps={shell.steps} />
         </aside>
         <main className="max-w-xl min-w-0 flex-1">

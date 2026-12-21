@@ -14,19 +14,22 @@ export type SetupStepperProps = {
   }[];
 };
 
-/** The three setup steps down the left: done, here, still to come. */
+/**
+ * The three setup steps down the left: done, here, still to come. On a phone
+ * they sit in a row over the form, without their details.
+ */
 export function SetupStepper({ steps }: SetupStepperProps) {
   return (
     <nav aria-label={onboardingCopy.stepperTitle}>
-      <p className="mb-5 text-group text-ink-secondary uppercase">
+      <p className="mb-3 text-group text-ink-secondary uppercase md:mb-5">
         {onboardingCopy.stepperTitle}
       </p>
-      <ol className="flex flex-col gap-6">
+      <ol className="flex gap-4 md:flex-col md:gap-6">
         {steps.map((step) => (
           <li
             key={step.key}
             aria-current={step.isCurrent ? 'step' : undefined}
-            className="flex items-start gap-3"
+            className="flex min-w-0 flex-1 items-start gap-2 md:flex-none md:gap-3"
           >
             <span
               className={cx(
@@ -53,7 +56,9 @@ export function SetupStepper({ steps }: SetupStepperProps) {
               >
                 {step.title}
               </p>
-              <p className="text-meta text-ink-secondary">{step.detail}</p>
+              <p className="hidden text-meta text-ink-secondary md:block">
+                {step.detail}
+              </p>
             </div>
           </li>
         ))}

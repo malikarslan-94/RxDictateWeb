@@ -1,4 +1,4 @@
-import { LiveStatus, PageHeader, StatTile, StateMessage } from '@/components';
+import { LiveStatus, PageHeader, StatStrip, StateMessage } from '@/components';
 import { AnnouncementBanner } from '@/features/announcements';
 import { BookAppointmentDialog } from '@/features/appointments';
 import { NotificationsBell, useInbox } from '@/features/notifications';
@@ -15,7 +15,7 @@ export function ReceptionScreen() {
   const inbox = useInbox();
 
   return (
-    <div className="flex flex-col gap-6 px-8 py-8">
+    <div className="flex flex-col gap-6 page-pad">
       <PageHeader
         icon="home"
         meta={reception.meta}
@@ -23,19 +23,12 @@ export function ReceptionScreen() {
         actions={<NotificationsBell inbox={inbox} />}
       />
       <AnnouncementBanner />
-      <div className="flex items-start gap-6">
+      {/* Beside the queue on a laptop; over it in a narrower window, since
+          adding patients is the desk's first job. */}
+      <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-6">
-          <div className="flex gap-4">
-            {reception.stats.map((stat) => (
-              <StatTile
-                key={stat.key}
-                value={stat.value}
-                label={stat.label}
-                tone={stat.tone}
-              />
-            ))}
-          </div>
-          <div className="flex items-center justify-between gap-4">
+          <StatStrip items={reception.stats} />
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <div>
               <h2 className="text-section">{receptionCopy.queue.title}</h2>
               <p className="mt-1 text-meta text-ink-secondary">
@@ -58,7 +51,7 @@ export function ReceptionScreen() {
             />
           )}
         </div>
-        <aside className="w-panel shrink-0 xl:w-96">
+        <aside className="order-first xl:order-none xl:w-96 xl:shrink-0">
           <AddPatientPanel />
         </aside>
       </div>

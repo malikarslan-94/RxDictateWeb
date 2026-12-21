@@ -25,11 +25,11 @@ export function TeamSection() {
 
   return (
     <section className="flex flex-col gap-5">
-      <div className="flex items-start justify-between gap-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
         <p className="max-w-readable text-body text-ink-secondary">
           {teamCopy.subtitle}
         </p>
-        <div className="flex shrink-0 gap-3">
+        <div className="flex shrink-0 flex-wrap gap-3">
           <Button
             label={teamCopy.addManager}
             variant="secondary"
@@ -47,8 +47,9 @@ export function TeamSection() {
         <Table>
           <TableHead>
             <Th>{teamCopy.columns.name}</Th>
-            <Th>{teamCopy.columns.phone}</Th>
-            <Th>{teamCopy.columns.worksAt}</Th>
+            {/* Narrower windows show these under the name instead. */}
+            <Th className="hidden sm:table-cell">{teamCopy.columns.phone}</Th>
+            <Th className="hidden md:table-cell">{teamCopy.columns.worksAt}</Th>
             <Th />
           </TableHead>
           <tbody>
@@ -56,15 +57,27 @@ export function TeamSection() {
               <Tr key={row.id}>
                 <Td>
                   <div className="flex items-center gap-3">
-                    <Avatar name={row.name} tone="warm" />
+                    <span className="hidden sm:block">
+                      <Avatar name={row.name} tone="warm" />
+                    </span>
                     <div>
                       <p className="font-bold">{row.name}</p>
                       <p className="text-meta text-ink-secondary">{row.role}</p>
+                      <p className="text-meta text-ink-secondary sm:hidden">
+                        {row.phone}
+                      </p>
+                      <div className="mt-1.5 flex flex-wrap gap-2 md:hidden">
+                        {row.places.map((place) => (
+                          <StatusChip key={place} label={place} tone="active" />
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </Td>
-                <Td>{row.phone}</Td>
-                <Td>
+                <Td className="hidden whitespace-nowrap sm:table-cell">
+                  {row.phone}
+                </Td>
+                <Td className="hidden md:table-cell">
                   <div className="flex flex-wrap gap-2">
                     {row.places.map((place) => (
                       <StatusChip key={place} label={place} tone="active" />

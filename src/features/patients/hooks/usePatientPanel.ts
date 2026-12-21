@@ -16,15 +16,20 @@ import {
   useCreateVisitMutation,
   useListTodayVisitsQuery,
 } from '@/features/visits';
+import { toVitalReadings, useGetVisitVitalsQuery } from '@/features/vitals';
 import { messageFor, toApiError } from '@/lib/api';
 import { selectActiveRole } from '@/lib/session';
 import { useAppSelector } from '@/store/hooks';
-import { formatRelativeDay, fromDateString } from '@/utils/date';
+import { formatRelativeDay } from '@/utils/date';
+import { formatDosePattern } from '@/utils/dose';
 import { maskE164 } from '@/utils/phone';
 
-import { useListPatientPrescriptionsQuery } from '../api';
+import {
+  useGetPatientRxSummaryQuery,
+  useListPatientPrescriptionsQuery,
+} from '../api';
 import { patientsCopy } from '../copy';
-import { patientLine, toPanelPrescription } from '../utils';
+import { patientLine, toPanelPrescription, visitorTag } from '../utils';
 
 const copy = patientsCopy.panel;
 
@@ -39,6 +44,13 @@ export function usePatientPanel(patient: PatientView) {
   const prescriptions = useListPatientPrescriptionsQuery(
     isDoctor ? patient.id : skipToken,
   );
+  // The newest approved prescription: what they take now, and its visit's vitals.
+  const summary = useGetPatientRxSummaryQuery(patient.id);
+  const latest = summary.data?.latest ?? null;
+  const vitals = useGetVisitVitalsQuery(latest?.visitId ?? skipToken);
+  const latestDate = latest
+    ? formatRelativeDay(latest.approvedAt ?? latest.createdAt)
+    : '';
   const visits = useListTodayVisitsQuery();
   const [createVisit, { isLoading: isAdding }] = useCreateVisitMutation();
   const [error, setError] = useState<string>();
@@ -59,10 +71,28 @@ export function usePatientPanel(patient: PatientView) {
     name: patient.name,
     line: patientLine(patient),
     allergy: patient.allergies.length > 0 ? patient.allergies.join(', ') : null,
-    phone: patient.phone ? maskE164(patient.phone) : copy.noPhone,
-    lastVisit: patient.lastVisitDate
-      ? formatRelativeDay(fromDateString(patient.lastVisitDate))
-      : patientsCopy.list.never,
+    noKnownAllergies: patient.noKnownAllergies,
+    conditions: patient.conditions,
+    visitor: summary.data
+      ? visitorTag(summary.data, patient.lastVisitDate)
+      : null,
+    vitals: vitals.data
+      ? {
+          title: copy.lastVitals(latestDate),
+          readings: toVitalReadings(vitals.data),
+        }
+      : null,
+    medicines: latest
+      ? {
+          from: copy.fromDate(latestDate),
+          items: latest.sections.medicines.map((item) => ({
+            id: item.id,
+            name: [item.name, item.strength].filter(Boolean).join(' '),
+            dose: formatDosePattern(item.pattern),
+          })),
+        }
+      : null,
+    phone: patient.phone ? maskE164(patient.phone) : '',
     openReports: () => navigate(patientReportsPath(patient.id)),
     /** The doctor's History dialog, on the timeline. */
     openTimeline: () => navigate(patientTimelinePath(patient.id)),

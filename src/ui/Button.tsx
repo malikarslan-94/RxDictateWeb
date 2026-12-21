@@ -26,6 +26,8 @@ export type ButtonProps = Omit<
   size?: ButtonSize;
   /** Rendered before the label. */
   icon?: ReactNode;
+  /** Rendered after the label: a keyboard shortcut, a count. */
+  trailing?: ReactNode;
   loading?: boolean;
   fullWidth?: boolean;
 };
@@ -54,6 +56,7 @@ export function Button({
   variant = 'primary',
   size = 'large',
   icon,
+  trailing,
   loading = false,
   fullWidth = false,
   disabled,
@@ -81,6 +84,7 @@ export function Button({
     >
       {loading ? <Spinner className="size-4" /> : icon}
       {label}
+      {trailing}
     </button>
   );
 }

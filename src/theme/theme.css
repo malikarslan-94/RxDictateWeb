@@ -33,6 +33,8 @@
 
   --c-bg: #e7f2f1;
   --c-surface: #ffffff;
+  /* Inside a card, under cards of its own: Settings' framed panel. */
+  --c-surface-sunken: #f2f8f7;
   --c-border: #d9e6e4;
 
   --c-ink: #040707;
@@ -68,6 +70,7 @@
   --c-primary-tint: #0f2d2a;
   --c-bg: #0b1211;
   --c-surface: #141c1b;
+  --c-surface-sunken: #101817;
   --c-border: #24302e;
   --c-ink: #f2f7f6;
   --c-ink-secondary: #a3b0ae;
@@ -94,6 +97,7 @@
   --color-primary-tint: var(--c-primary-tint);
   --color-bg: var(--c-bg);
   --color-surface: var(--c-surface);
+  --color-surface-sunken: var(--c-surface-sunken);
   --color-border: var(--c-border);
   --color-ink: var(--c-ink);
   --color-ink-secondary: var(--c-ink-secondary);
@@ -174,6 +178,15 @@
 
   /* --------------------------------------------------------- motion */
   /* A passing message slides in from the right. */
+  --animate-menu-in: menu-in 200ms ease-out;
+  @keyframes menu-in {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: none;
+    }
+  }
   --animate-toast-in: toast-in 200ms ease-out;
   @keyframes toast-in {
     from {
@@ -185,6 +198,11 @@
       transform: none;
     }
   }
+
+  /* -------------------------------------------------------- breakpoints */
+  /* Room for a third column beside a page, e.g. Profile's printout. Under it
+     (the 1280 laptop) the column stays out of the way. */
+  --breakpoint-wide: 85rem;
 
   /* ------------------------------------------------------------- sizes */
   --spacing-control: 48px;
@@ -312,6 +330,30 @@
   & > td {
     box-shadow: inset 0 -2px 0 var(--c-primary);
   }
+}
+
+/* A page's margin inside the window: roomy beside the menu, tight on a phone. */
+@utility page-pad {
+  padding: --spacing(5) --spacing(4);
+  @variant md {
+    padding: --spacing(8);
+  }
+}
+
+/* The chosen row of a table: a bar in the primary colour down its left edge. */
+@utility row-selected-bar {
+  & > td:first-child {
+    box-shadow: inset 4px 0 0 var(--c-primary);
+  }
+}
+
+/* The page's icon in its header: a wash from the tint into the soft primary. */
+@utility bg-icon-tile {
+  background-image: linear-gradient(
+    145deg,
+    var(--c-primary-tint),
+    var(--c-primary-soft)
+  );
 }
 
 /* A bar that grows and shrinks, like the waveform's. */

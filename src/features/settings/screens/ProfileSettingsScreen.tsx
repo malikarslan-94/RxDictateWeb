@@ -1,6 +1,6 @@
-import { StateMessage } from '@/components';
+import { PrintPreview, StateMessage } from '@/components';
 import { ProfileFields } from '@/features/clinic';
-import { Banner, Button, Card, FloatingActions } from '@/ui';
+import { Banner, Button, Card, FloatingActions, StatusChip } from '@/ui';
 
 import { SettingsLayout } from '../components/SettingsLayout';
 import { settingsCopy } from '../copy';
@@ -8,13 +8,41 @@ import { useProfileSettings } from '../hooks/useProfileSettings';
 
 const copy = settingsCopy.profile;
 
-/** The doctor's name and credentials, and the signature they print with. */
+/**
+ * The doctor's name and credentials, and the signature they print with, beside
+ * the page they go on.
+ */
 export function ProfileSettingsScreen() {
   const profile = useProfileSettings();
   const { watchSaveRow } = profile;
 
   return (
-    <SettingsLayout title={settingsCopy.sections.profile}>
+    <SettingsLayout
+      title={settingsCopy.sections.profile}
+      aside={
+        profile.preview ? (
+          <>
+            <div className="flex items-center justify-between">
+              <h2 className="text-group text-ink-secondary uppercase">
+                {copy.preview}
+              </h2>
+              <StatusChip
+                label={copy.previewLive}
+                tone="active"
+                icon="printer"
+              />
+            </div>
+            <div className="overflow-hidden rounded-md border border-border bg-paper">
+              <PrintPreview
+                printout={profile.preview.printout}
+                options={profile.preview.options}
+              />
+            </div>
+            <p className="text-meta text-ink-secondary">{copy.previewHint}</p>
+          </>
+        ) : null
+      }
+    >
       <p className="text-body text-ink-secondary">{copy.subtitle}</p>
       {profile.isLoading ? (
         <StateMessage isLoading />

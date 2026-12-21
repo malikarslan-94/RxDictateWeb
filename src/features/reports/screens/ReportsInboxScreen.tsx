@@ -26,7 +26,7 @@ export function ReportsInboxScreen() {
   const inbox = useReportsInbox();
 
   return (
-    <div className="flex flex-col gap-6 px-8 py-8">
+    <div className="flex flex-col gap-6 page-pad">
       <PageHeader icon="flask" meta={inbox.meta} title={copy.title} />
       <p className="text-body text-ink-secondary">{copy.note}</p>
 

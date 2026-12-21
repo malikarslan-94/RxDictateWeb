@@ -4,19 +4,50 @@ import type { IconName } from '@/ui';
 
 import type { shellCopy } from './copy';
 
+/** A heading over a run of menu lines: the day's work, then setting up. */
+export const NavGroup = { Clinic: 'clinic', SetUp: 'setUp' } as const;
+export type NavGroup = (typeof NavGroup)[keyof typeof NavGroup];
+
 export type NavEntry = {
   key: keyof typeof shellCopy.nav;
   icon: IconName;
   path: string;
+  /** Lines with a group show under its heading; a menu without groups has none. */
+  group?: NavGroup;
 };
 
 export const DOCTOR_NAV: readonly NavEntry[] = [
-  { key: 'today', icon: 'home', path: Routes.today },
-  { key: 'patients', icon: 'users', path: Routes.patients },
-  { key: 'history', icon: 'history', path: Routes.prescriptions },
-  { key: 'reports', icon: 'flask', path: Routes.reports },
-  { key: 'templates', icon: 'template', path: Routes.templates },
-  { key: 'settings', icon: 'settings', path: Routes.settings },
+  { key: 'today', icon: 'home', path: Routes.today, group: NavGroup.Clinic },
+  {
+    key: 'patients',
+    icon: 'users',
+    path: Routes.patients,
+    group: NavGroup.Clinic,
+  },
+  {
+    key: 'history',
+    icon: 'history',
+    path: Routes.prescriptions,
+    group: NavGroup.Clinic,
+  },
+  {
+    key: 'reports',
+    icon: 'flask',
+    path: Routes.reports,
+    group: NavGroup.Clinic,
+  },
+  {
+    key: 'templates',
+    icon: 'template',
+    path: Routes.templates,
+    group: NavGroup.SetUp,
+  },
+  {
+    key: 'settings',
+    icon: 'settings',
+    path: Routes.settings,
+    group: NavGroup.SetUp,
+  },
 ];
 
 /** Shown under "Coming soon"; each opens the Coming soon page. */

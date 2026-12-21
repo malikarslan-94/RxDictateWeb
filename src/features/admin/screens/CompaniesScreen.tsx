@@ -23,7 +23,7 @@ export function CompaniesScreen() {
   const page = useCompanies();
 
   return (
-    <div className="flex flex-col gap-6 px-8 py-8">
+    <div className="flex flex-col gap-6 page-pad">
       <PageHeader
         icon="building"
         title={copy.title}
@@ -44,7 +44,7 @@ export function CompaniesScreen() {
           onChange={(event) => page.setText(event.target.value)}
           placeholder={copy.search}
           aria-label={copy.search}
-          containerClassName="w-80"
+          containerClassName="w-full sm:w-80"
         />
         <Segmented
           label={copy.statusLabel}

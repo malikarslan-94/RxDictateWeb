@@ -36,7 +36,8 @@ export function CompanyAnnouncementEditor({
   );
 
   return (
-    <div className="flex items-start gap-6">
+    // The preview beside the form from 1024 up; under it in a narrower window.
+    <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
       <form
         id={COMPANY_ANNOUNCEMENT_FORM_ID}
         onSubmit={editor.submit}
@@ -67,7 +68,7 @@ export function CompanyAnnouncementEditor({
           {sendButton}
         </FloatingActions>
       </form>
-      <aside className="flex w-panel shrink-0 flex-col gap-6">
+      <aside className="flex flex-col gap-6 lg:w-panel lg:shrink-0">
         <AnnouncementPreview item={editor.preview} />
       </aside>
     </div>

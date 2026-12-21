@@ -59,7 +59,8 @@ export function CodeInput({
   };
 
   return (
-    <div role="group" aria-label={label} className="flex gap-3">
+    // The boxes narrow on a phone rather than run off the screen.
+    <div role="group" aria-label={label} className="flex gap-2 sm:gap-3">
       {digits.map((digit, index) => (
         <input
           key={index}
@@ -78,7 +79,7 @@ export function CodeInput({
           onPaste={paste}
           onFocus={(event) => event.target.select()}
           className={cx(
-            'size-14 rounded-md border bg-surface text-center text-title outline-none focus:border-primary focus:ring-1 focus:ring-primary',
+            'h-14 w-14 min-w-0 rounded-md border bg-surface text-center text-title outline-none focus:border-primary focus:ring-1 focus:ring-primary',
             hasError ? 'border-danger' : 'border-border',
           )}
         />

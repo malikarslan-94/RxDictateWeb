@@ -4,8 +4,13 @@ export { Pager } from './Pager';
 export type { PagerProps } from './Pager';
 export { PageHeader } from './PageHeader';
 export type { PageHeaderProps } from './PageHeader';
-export { StatTile } from './StatTile';
-export type { StatTileProps } from './StatTile';
+export { StatStrip } from './StatStrip';
+export type {
+  StatItem,
+  StatProgressPart,
+  StatStripProps,
+  StatTone,
+} from './StatStrip';
 export { StateMessage } from './StateMessage';
 export type { StateMessageProps } from './StateMessage';
 export { Toaster } from './Toaster';

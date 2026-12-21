@@ -15,7 +15,7 @@ export function UploadReportScreen() {
   const upload = useUploadReport({});
 
   return (
-    <div className="flex flex-col gap-6 px-8 py-8">
+    <div className="flex flex-col gap-6 page-pad">
       <PageHeader icon="upload" meta={copy.pageMeta} title={copy.title} />
       <Card className="flex max-w-readable flex-col gap-5">
         {upload.uploadedNote ? (

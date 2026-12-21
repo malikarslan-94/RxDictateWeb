@@ -24,7 +24,7 @@ export function UploadReportFields({ upload }: { upload: UploadReport }) {
         label={copy.type}
         options={upload.typeOptions}
       />
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         <FormInput
           control={upload.control}
           name="testName"
