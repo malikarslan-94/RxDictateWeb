@@ -9,7 +9,7 @@ import { formatPrintDate, formatTimeAgo } from '@/utils/date';
 
 import { SAVED_TICK_MS } from '../constants';
 import { rxCopy } from '../copy';
-import { countTyped } from '../utils';
+import { countTyped, linesFromSpans } from '../utils';
 import { useApplyTemplate } from './useApplyTemplate';
 import { useApproveDialog } from './useApproveDialog';
 import { useAssistantName } from './useAssistantName';
@@ -47,6 +47,7 @@ export function useWorkspace() {
     prescriptionId: rx.draftId,
     ensureDraft: rx.ensureDraft,
     isEnabled: rx.isDraft,
+    linesFor: (spanIds) => linesFromSpans(spanIds, rx.sections),
   });
   const queue = useWorkspaceQueue(patient.patientId);
   const reportsLabel = useReportsButtonLabel(patient.patientId);

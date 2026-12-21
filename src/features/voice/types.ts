@@ -40,3 +40,27 @@ export type PartItem = {
 
 /** Which language "What you said" shows. */
 export type TranscriptView = 'both' | 'original' | 'english';
+
+/**
+ * The part of the browser's own speech recognition the live preview uses
+ * (`SpeechRecognition`, `webkitSpeechRecognition` in Chrome and Edge).
+ * TypeScript ships its events but not the recognizer itself.
+ */
+export type LiveRecognizer = {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((event: SpeechRecognitionEvent) => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEvent) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+};
+
+/** One line in "Captured so far": a line a part filled, or a part not in yet. */
+export type CapturedItem = {
+  id: string;
+  text: string;
+  state: 'done' | 'pending' | 'failed';
+};

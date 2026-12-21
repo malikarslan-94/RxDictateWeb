@@ -3,7 +3,7 @@ export const voiceCopy = {
   clickOrPress: 'Click or press',
   shortcut: 'Ctrl M',
   recordingPart: (part: number) => `Recording part ${part}`,
-  stop: 'Stop',
+  stop: 'Stop and review',
   sending: 'Sending…',
   recordingHint:
     'Pause as long as you like. Each stop sends one part; parts fill the prescription in order.',
@@ -18,6 +18,14 @@ export const voiceCopy = {
   partTitle: (seq: number, duration: string) => `Part ${seq} · ${duration}`,
   partNow: (seq: number) => `Part ${seq} · now`,
   listening: 'Listening',
+  listeningNow: 'Listening…',
+  liveTranscript: 'Live transcript',
+  liveWaiting: 'Your words show here as you speak.',
+  liveHint:
+    'Rough text while you speak. The full text and its lines come after you stop.',
+  captured: 'Captured so far',
+  capturedWriting: (seq: number) => `Part ${seq} · writing it up…`,
+  capturedFailed: (seq: number) => `Part ${seq} couldn't be added`,
   play: (seq: number) => `Play part ${seq}`,
   status: {
     processing: 'Writing it up…',

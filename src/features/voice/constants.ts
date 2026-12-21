@@ -32,3 +32,16 @@ export const MIC_TEST_MS = 5000;
 
 /** Under this level, speech is too quiet to be heard well. */
 export const QUIET_LEVEL = 0.15;
+
+/**
+ * What the live preview listens for. Rough on purpose: the server writes the
+ * real text, Urdu and English alike, from the recorded part after Stop.
+ */
+export const LIVE_PREVIEW_LANGUAGE = 'ur-PK';
+
+/**
+ * The browser stops listening by itself after a while, or after silence. It
+ * starts again after these; any other error ends the preview for this part.
+ */
+export const LIVE_PREVIEW_LISTENS_AGAIN_AFTER: readonly SpeechRecognitionErrorCode[] =
+  ['no-speech'];

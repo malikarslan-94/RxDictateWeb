@@ -3,7 +3,7 @@ import { formatCountdown } from '@/utils/time';
 
 import { MS_PER_SECOND, SegmentStatus } from './constants';
 import { voiceCopy } from './copy';
-import type { PartItem } from './types';
+import type { CapturedItem, PartItem } from './types';
 
 /** The number the next part must carry: one past the highest so far. */
 export function nextSeq(session: VoiceSessionView | undefined): number {
@@ -83,4 +83,57 @@ export function newestSpanIds(session: VoiceSessionView | undefined): string[] {
     .filter((segment) => segment.status === SegmentStatus.applied)
     .sort((a, b) => b.seq - a.seq);
   return applied[0]?.spans.map((span) => span.id) ?? [];
+}
+
+/** Pieces of text with one space between them, blanks left out. */
+export function joinWords(...pieces: string[]): string {
+  return pieces
+    .map((piece) => piece.trim())
+    .filter(Boolean)
+    .join(' ');
+}
+
+/**
+ * What the browser has heard in one listening session: the phrases it has
+ * settled on, and the one it is still guessing at.
+ */
+export function heardSoFar(results: SpeechRecognitionResultList): {
+  settled: string;
+  guess: string;
+} {
+  let settled = '';
+  let guess = '';
+  for (let index = 0; index < results.length; index += 1) {
+    const result = results.item(index);
+    const words = result.item(0).transcript;
+    if (result.isFinal) settled = joinWords(settled, words);
+    else guess = joinWords(guess, words);
+  }
+  return { settled, guess };
+}
+
+/**
+ * "Captured so far": the lines each written-up part filled, in the order they
+ * were dictated, then a line for a part still being written up or one that
+ * failed. `linesFor` turns a part's spans into the draft's lines.
+ */
+export function capturedItems(
+  parts: PartItem[],
+  linesFor: (spanIds: readonly string[]) => string[],
+): CapturedItem[] {
+  return parts.flatMap((part): CapturedItem[] => {
+    if (part.state === 'processing') {
+      const text = voiceCopy.capturedWriting(part.seq);
+      return [{ id: part.id, text, state: 'pending' }];
+    }
+    if (part.state === 'failed') {
+      const text = voiceCopy.capturedFailed(part.seq);
+      return [{ id: part.id, text, state: 'failed' }];
+    }
+    return linesFor(part.spanIds).map((text, index) => ({
+      id: `${part.id}-${index}`,
+      text,
+      state: 'done',
+    }));
+  });
 }

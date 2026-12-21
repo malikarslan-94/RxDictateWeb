@@ -19,8 +19,15 @@ import {
 import { MAX_RECORDING_MS, MS_PER_SECOND } from '../constants';
 import { voiceCopy } from '../copy';
 import type { Recording, TranscriptView } from '../types';
-import { isProcessing, newestSpanIds, nextSeq, toPartItems } from '../utils';
+import {
+  capturedItems,
+  isProcessing,
+  newestSpanIds,
+  nextSeq,
+  toPartItems,
+} from '../utils';
 import { useAudioLevel } from './useAudioLevel';
+import { useLiveTranscript } from './useLiveTranscript';
 import { useMicrophone } from './useMicrophone';
 import { useRecorder } from './useRecorder';
 
@@ -31,6 +38,8 @@ export type UseDictationOptions = {
   ensureDraft: () => Promise<string>;
   /** False on an approved prescription: there's nothing to dictate into. */
   isEnabled: boolean;
+  /** The draft's lines a part's spans filled, for "Captured so far". */
+  linesFor: (spanIds: readonly string[]) => string[];
 };
 
 /**
@@ -42,11 +51,13 @@ export function useDictation({
   prescriptionId,
   ensureDraft,
   isEnabled,
+  linesFor,
 }: UseDictationOptions) {
   const practice = useGetPracticeQuery();
   const microphone = useMicrophone();
   const recorder = useRecorder(microphone.deviceId);
   const level = useAudioLevel(recorder.stream);
+  const live = useLiveTranscript();
   const sessionArg = prescriptionId ?? skipToken;
   // The server says when a part is written up; the session refetches then.
   const session = useGetVoiceSessionQuery(sessionArg);
@@ -97,11 +108,15 @@ export function useDictation({
     setError(undefined);
     const started = await recorder.start();
     if (started === 'denied') microphone.markDenied();
-    if (started === 'recording') microphone.markGranted();
+    if (started === 'recording') {
+      microphone.markGranted();
+      live.start();
+    }
     if (started === 'unavailable') setError(voiceCopy.unavailable);
   };
 
   const stop = async () => {
+    live.stop();
     const stopped = await recorder.stop();
     if (stopped.kind === 'saved') await send(stopped.recording);
     else if (stopped.kind === 'tooShort') setError(voiceCopy.errors.tooShort);
@@ -116,6 +131,7 @@ export function useDictation({
 
   // Signing out mid-part must not leave patient audio in the browser.
   useEffect(() => registerSignOutTask(recorder.discard), [recorder.discard]);
+  useEffect(() => registerSignOutTask(live.cancel), [live.cancel]);
 
   // A part that runs too long stops and sends itself.
   useEffect(() => {
@@ -138,6 +154,11 @@ export function useDictation({
     elapsed: formatCountdown(recorder.elapsedMs / MS_PER_SECOND),
     /** The part being recorded now, numbered after the ones sent. */
     currentPart: nextSeq(session.data),
+    /** Rough words heard while recording, only to show; see useLiveTranscript. */
+    liveText: live.text,
+    /** False where the browser has no speech recognition of its own. */
+    hasLiveText: live.isAvailable,
+    captured: capturedItems(parts, linesFor),
     toggle,
     error,
     resend: unsent ? () => send(unsent) : undefined,

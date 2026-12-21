@@ -1,9 +1,11 @@
+import { LIST_SECTIONS } from '@/contract';
 import type {
   DosePattern,
   FollowUp,
   PrescriptionSections,
   PrescriptionView,
 } from '@/contract';
+import { voiceCopy } from '@/features/voice';
 import { addDays, formatLongDate, formatPrintDate } from '@/utils/date';
 
 import { rxCopy } from './copy';
@@ -175,4 +177,37 @@ export function allergyClashes(
     if (allergy) clashes.set(medicine.id, allergy);
   });
   return clashes;
+}
+
+/**
+ * The draft's lines a dictated part filled, in print order, as "Captured so
+ * far" lists them: "Diagnosis: Essential hypertension",
+ * "Amlodipine 5 mg · 1 + 0 + 0 · 30 days".
+ */
+export function linesFromSpans(
+  spanIds: readonly string[],
+  sections: PrescriptionSections,
+): string[] {
+  if (spanIds.length === 0) return [];
+  const ids = new Set(spanIds);
+  const isFilled = (item: { sourceSpanIds: string[] }) =>
+    item.sourceSpanIds.some((id) => ids.has(id));
+  return LIST_SECTIONS.flatMap((key): string[] => {
+    if (key === 'medicines') {
+      return sections.medicines
+        .filter(isFilled)
+        .map((medicine) =>
+          [
+            medicineTitle(medicine),
+            formatPattern(medicine.pattern),
+            medicine.durationDays > 0 ? rxCopy.days(medicine.durationDays) : '',
+          ]
+            .filter(Boolean)
+            .join(' · '),
+        );
+    }
+    return sections[key]
+      .filter(isFilled)
+      .map((item) => rxCopy.capturedLine(voiceCopy.sections[key], item.text));
+  });
 }

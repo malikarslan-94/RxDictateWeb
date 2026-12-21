@@ -164,6 +164,8 @@ export const rxCopy = {
     `The patient is allergic to ${allergy}. Check before approving.`,
   sos: 'SOS',
   days: (days: number) => (days === 1 ? '1 day' : `${days} days`),
+  /** A line "Captured so far" lists: "Diagnosis: Essential hypertension". */
+  capturedLine: (section: string, text: string) => `${section}: ${text}`,
   followUp: {
     none: 'No follow-up',
     inDays: (days: number) => {
